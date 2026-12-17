@@ -1673,4 +1673,75 @@ for(let b of document.querySelectorAll('[data-k]')){
 let last=0;function frame(ms){let dt=Math.min(.10,(ms-last)/1000);last=ms;t+=dt;if(mode==='run'){let rem=dt;while(rem>0&&mode==='run'){let h=Math.min(rem,1/60);update(h);rem-=h}}soundtrack();draw();requestAnimationFrame(frame)}draw();requestAnimationFrame(frame)
 
 if("serviceWorker" in navigator && location.protocol==="https:")navigator.serviceWorker.register("./sw.js").catch(()=>{})
-</script></html>
+</script>
+<style>
+#home #version{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;margin:0 auto 1.5vh;padding:6px 12px;min-height:36px;border:2px solid #9deafa;border-radius:20px;box-shadow:0 3px #052746;background:#083457;color:white;font:700 clamp(12px,1vw,16px)/1.15 Rubik,sans-serif;letter-spacing:0;text-shadow:none}
+#home #version:hover{background:#005e78}
+#version svg{width:17px;height:17px;flex:none}
+#credit{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:calc(5px + env(safe-area-inset-bottom));color:white;background:#062948cf;border-radius:12px;padding:3px 9px;font:600 clamp(11px,.88vw,14px)/1.25 Rubik,sans-serif}
+main:has(#home:not([hidden])) #tips{bottom:max(4%,32px)}
+#updates{width:min(440px,92vw);max-height:calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:3px solid var(--ink);border-radius:24px;padding:0;background:#f3fcff;color:var(--ink);box-shadow:0 7px var(--ink);overflow:auto;overscroll-behavior:contain}
+#updates,#updates *{touch-action:pan-y}
+#updates::backdrop{background:#031c3bb0}
+#updates header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#083457;padding:10px 14px 12px 20px;gap:8px}
+#updates h2{color:white;font:normal clamp(15px,4.7vw,23px)/1.2 var(--arc);margin:0;text-shadow:none;overflow-wrap:anywhere}
+#updates button{padding:0;min-width:40px;height:40px;background:var(--sun);border:0;border-radius:50%;box-shadow:0 3px #ee9717;font:900 26px Rubik,sans-serif}
+#updates article{padding:18px 22px;text-align:left}
+#updates article+article{border-top:2px dashed #b6dce7}
+#updates h3{margin:0;display:inline-block;background:#095574;color:white;border-radius:9px;padding:4px 10px;font:700 16px Rubik,sans-serif}
+#updates article:first-child h3{background:var(--sun);color:var(--ink)}
+#updates p{font:500 15px/1.45 Rubik,sans-serif;margin:8px 0 0}
+#version:focus-visible,#updates button:focus-visible{outline:3px solid white;outline-offset:3px}
+@media(max-height:610px) and (min-aspect-ratio:4/5){
+ #home #version{position:absolute;left:88vw;bottom:calc(50% - 46vh + 29px + env(safe-area-inset-bottom));transform:translateX(-100%);white-space:nowrap;margin:0}
+}
+@media(max-aspect-ratio:4/5){#home #version{position:static;transform:none;margin:0 auto 8px;min-height:38px}}
+</style>
+<dialog id="updates" aria-labelledby="updatesTitle">
+<header><h2 id="updatesTitle"></h2><button type="button" id="dismissUpdates" autofocus>×</button></header>
+<div id="entries"></div>
+</dialog>
+<script>
+(()=>{
+const labels={de:['Updateverlauf','Schließen'],en:['Update history','Close'],es:['Actualizaciones','Cerrar'],fr:['Mises à jour','Fermer']}
+// Add each release at the top. The first entry sets the menu version.
+const releases=[
+{version:'6.0.1',
+ de:'Über den Versionsbutton im Hauptmenü kannst du jetzt alle Änderungen nachlesen. Unten rechts findest du den Copyright-Hinweis.',
+ en:'Select the version button in the main menu to see what changed. The copyright notice is in the bottom right corner.',
+ es:'Pulsa el botón de versión en el menú principal para ver las novedades. El aviso de derechos de autor aparece abajo a la derecha.',
+ fr:'Dans le menu principal, touche le bouton de version pour voir les nouveautés. La mention de copyright apparaît en bas à droite.'},
+{version:'6.0',
+ de:'Steuere dein Board per Touch auf dem iPhone. Neue Musik und Effekte begleiten dich auf schwierigeren Wellen. Das Surfboard hat eine neue Form und ein geriffeltes Grip-Pad.',
+ en:'Ride with touch controls on iPhone. Take on tougher waves with new music and sound effects. Your board has a new shape and a textured grip pad.',
+ es:'Surfea con controles táctiles en el iPhone. Afronta olas más difíciles con música y efectos nuevos. La tabla tiene una nueva forma y una superficie antideslizante.',
+ fr:'Surfe avec les commandes tactiles sur iPhone. Affronte des vagues plus difficiles avec de nouvelles musiques et de nouveaux effets sonores. La planche change de forme et gagne un revêtement antidérapant.'}
+]
+const btn=document.createElement('button'),dlg=$('updates'),close=$('dismissUpdates')
+btn.id='version';btn.type='button';btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-controls','updates')
+btn.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l4 2"/></svg><span></span><b>v'+releases[0].version+'</b>'
+$('version').replaceWith(btn)
+document.title='Riptide Rush '+releases[0].version
+const credit=document.createElement('small')
+credit.id='credit';credit.textContent='© Alexander Horlamus, 2026'
+document.querySelector('main').append(credit)
+const sync=()=>credit.hidden=$('home').hidden
+new MutationObserver(sync).observe($('home'),{attributes:true,attributeFilter:['hidden']});sync()
+function localize(){
+ const code=document.documentElement.lang
+ const [title,exit]=labels[code]||labels.en
+ btn.querySelector('span').textContent=$('updatesTitle').textContent=title
+ close.setAttribute('aria-label',exit)
+ $('entries').replaceChildren(...releases.map(item=>{
+ const row=document.createElement('article'),h=document.createElement('h3'),p=document.createElement('p')
+ h.textContent='v'+item.version;p.textContent=item[code]||item.en;row.append(h,p);return row
+ }))
+}
+localize();$('language').addEventListener('change',localize)
+btn.onclick=()=>{dlg.showModal();dlg.scrollTop=0}
+close.onclick=()=>dlg.close()
+dlg.onkeydown=e=>e.stopPropagation()
+dlg.onclick=e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}}
+})()
+</script>
+</html>
