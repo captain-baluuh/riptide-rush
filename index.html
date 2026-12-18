@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#072e52"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Riptide Rush"><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><title>Riptide Rush 6.0</title>
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#072e52"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Riptide Rush"><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><title>Riptide Rush 1.1</title>
 <style>
 /* Rubik – Copyright (c) 2015 by Hubert & Fischer. All rights reserved. Hebrew characters (c) 2016 by Meir Sadan.
 # SIL Open Font
@@ -297,9 +297,9 @@ h1{font-size:min(8.35vw,15vh);-webkit-text-stroke:.062em var(--ink)}
 </style>
 <canvas id="sea"></canvas><main>
 <nav><button class="badge" id="record">★ <span id="boardLabel">Bestenliste</span> · <b id="best">0</b></button><div id="hud" hidden><span id="player"></span><div id="bar"><div id="progress"></div></div><div id="energy"><div id="fuel"></div></div><span id="life"></span><span id="timer"></span><span id="score"></span><b id="combo"></b><span id="level"></span></div><div class="row"><label id="locale"><span id="flag" aria-hidden="true"></span><span id="longLang"></span><span id="shortLang"></span> ▾<select id="language"><option lang="de" value="de">Deutsch</option><option lang="en" value="en">English</option><option lang="es" value="es">Español</option><option lang="fr" value="fr">Français</option></select></label><button class="audio" id="music" aria-label="Hintergrundmusik" aria-pressed="true">♫</button><button class="audio" id="sound" aria-label="Spieleffekte" aria-pressed="true">FX</button><button id="help" aria-label="Spielregeln">?</button><button id="pause" hidden aria-label="Pause">Ⅱ</button></div></nav>
-<section id="panel"><div id="home"><h1>RIPTIDE<span>RUSH</span></h1><div id="version">6.0 &nbsp; / &nbsp; RIDE THE RUSH</div><label id="identity"><span id="nameLabel">Name</span><input id="name" maxlength="16" placeholder="Dein Name" autocomplete="off" spellcheck="false" enterkeyhint="go"></label><button class="go" id="play">▶ &nbsp; LOS GEHT’S</button><div class="closet"><button id="custom"></button><button id="loot"></button></div></div>
+<section id="panel"><div id="home"><h1>RIPTIDE<span>RUSH</span></h1><div id="version">1.1 &nbsp; / &nbsp; RIDE THE RUSH</div><label id="identity"><span id="nameLabel">Name</span><input id="name" maxlength="16" placeholder="Dein Name" autocomplete="off" spellcheck="false" enterkeyhint="go"></label><button class="go" id="play">▶ &nbsp; LOS GEHT’S</button><div class="closet"><button id="custom"></button><button id="loot"></button></div></div>
 <div class="card" id="edit" hidden><h2 id="look">Dein Look</h2><button id="switch"></button><div id="collection" hidden><div id="summary"></div><div id="track"><div id="fill"></div></div><div id="grid"></div><div id="hint"></div></div><div id="options"></div><button class="go wide" id="done">Fertig ✓</button></div></section>
-<div id="notices" aria-live="polite"><div id="stage"></div><div id="pop"></div></div><div id="msg"></div><section class="card" id="modal" hidden><h2 id="title"></h2><p id="desc"></p><div id="seasons" hidden><button id="nowRank">6.0</button><button id="oldRank">5.x</button></div><div id="ranking" hidden></div><button class="go wide" id="again"></button><br><br><button id="ranks" hidden>Top 10</button><button id="back">Hauptmenü</button></section>
+<div id="notices" aria-live="polite"><div id="stage"></div><div id="pop"></div></div><div id="msg"></div><section class="card" id="modal" hidden><h2 id="title"></h2><p id="desc"></p><div id="seasons" hidden><button id="nowRank">1.1</button><button id="oldRank">Beta</button></div><div id="ranking" hidden></div><button class="go wide" id="again"></button><br><br><button id="ranks" hidden>Top 10</button><button id="back">Hauptmenü</button></section>
 <div id="powers" hidden></div><footer id="tips"><span><kbd>←</kbd><kbd>→</kbd> <span id="steer"></span></span><span><kbd>↑</kbd> <span id="jumpTip"></span></span><span><kbd>↓</kbd> <span id="brake"></span></span></footer>
 <div id="touch" hidden><div id="pad" role="group"><div id="rail"><span>◀</span><i id="knob"></i><span>▶</span></div></div><div id="action"><button id="slowBtn" data-k="Down">↓</button><button id="jumpBtn" class="go" data-k="Up">↑</button></div></div></main>
 <script>
@@ -323,7 +323,13 @@ function closePass(margin){
  message((!risk?'RISK TAKER!':precise?'PERFECT DODGE!':'CLOSE CALL!')+' +'+award)
  flash=.9;beep(!risk?1180:precise?960:840)
 }
-function obstacleX(o){return o.x+(o.move?o.move*sin(clock*1.8+o.z):0)}
+function obstacleX(o){
+ if(!o.move)return o.x
+ // Distance-based drift keeps warnings, rendering and collisions in sync even under braking.
+ const approach=Math.max(0,(o.z-dist)/o.pace-.19)
+ const u=approach<.35?approach*approach/.7:approach-.175
+ return o.x+o.move*sin(o.phase-u*o.rate)
+}
 
 try{best=+localStorage.rushBest6||0;legacy=+localStorage.rushBest||0;rider=JSON.parse(localStorage.rushLook)||rider}catch{}
 $('best').textContent=best
@@ -400,7 +406,7 @@ function translate(code){
  $('name').placeholder=tr.placeholder;$('name').setCustomValidity('')
  palettes[0]=tr.figures.split(',')
 $('pad').setAttribute('aria-label',tr.steer);$('jumpBtn').setAttribute('aria-label',tr.controls.split(',')[3]);$('slowBtn').setAttribute('aria-label',tr.brake)
-$('energy').title=copy6[lang][2];$('oldRank').textContent=copy6[lang][0]+' 5.x'
+$('energy').title=copy6[lang][2];$('oldRank').textContent=copy6[lang][0]+' Beta'
  audioLabels();countLoot()
 }
 $('language').onchange=()=>{translate($('language').value);try{localStorage.rushLang=lang}catch{}}
@@ -419,10 +425,10 @@ let landed=-1
 const calm=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
 function surfer(X,Y,size,angle,lean,ride=false){
 c.save();c.translate(X,Y);c.scale(size,size);c.rotate(lean)
-let [girl,skin,hair,shirt,board]=rider.map((j,i)=>i?palettes[i][j]:j),faces=[]
+let [girl,skin,hair,shirt,board]=rider.map((j,i)=>i?palettes[i][j]:j)
 let cap=piece('cap'),lens=piece('lens'),customDeck=piece('deck')
 shirt=piece('shirt')||shirt;board=customDeck||board
-let A=cos(angle),B=sin(angle)
+let A=cos(angle)
 
 // Feet stay fixed on the deck. Solve the knee position from the hip and ankle.
 let moving=ride&&!calm,phase=clock*3.4,turn=moving?vx/10:0
@@ -431,118 +437,7 @@ let bounce=moving?sin(pi*impact)*(1-impact)*.36:0
 let swell=moving?(height(dist+1.6)-height(dist-1.6))*.065:0
 let crouch=moving?.045+.032*sin(phase)+.095*Math.abs(turn)+.13*air+bounce+Math.abs(swell)*.6:0
 let shift=moving?-.12*turn+.033*sin(phase*.75)+swell*.38:0
-let upper=false
 
-function box(x,y,z,w,h,d,color,rot=0,detail=''){
- if(upper){x+=shift*(1+(-y-1)*.34);y+=crouch}
-let pts=[]
-for(let i=0;i<8;i++){let a=i&1?w/2:-w/2,b=i&2?h/2:-h/2,l=z+(i&4?d/2:-d/2),q=x+a*cos(rot)-b*sin(rot),v=y+a*sin(rot)+b*cos(rot),dep=l*A+q*B
-pts.push([q*A-l*B,v+.27*dep,dep-.27*v])}
-for(let [ids,k] of [[[0,1,5,4],1.2], [A>0?[4,5,7,6]:[0,1,3,2],1],[B>0?[1,3,7,5]:[0,2,6,4],.74]]){
-let p=ids.map(i=>pts[i]);faces.push([p.reduce((s,a)=>s+a[2],0)/4,shade(color,k),p,k===1?detail:''])}}
-
-// Draw small fabric, hair and stitch patterns in the local plane of a voxel.
-function texture(p,key){
- let [a,b,,d]=p
- c.save()
- c.transform((b[0]-a[0])/16,(b[1]-a[1])/16,(d[0]-a[0])/16,(d[1]-a[1])/16,a[0],a[1])
- function rect(col,x,y,w,h){c.fillStyle=col;c.fillRect(x,y,w,h)}
- const white='#fff9de',light='#ffffff37',dark='#07173342'
- rect(dark,0,14,16,2);rect(light,0,0,16,1)
- if(key==='jersey'){
- rect(dark,0,1,1,13);rect(light,14,1,1,13)
- rect(navy,4,0,8,2);rect(navy,6,2,4,1)
- for(let j of [1,13]){rect(white,j,1,2,1);rect(white,j,3,2,1)}
- let pattern=A>0?['  y  ',' yyy ','yyyyy',' w w ','w   w']:['     yy    ','   yyyy    ','  yyyyyy   ',' yyy  yy   ',' yy        ','wwww    www',' bwwwwwwwb ','   bbbbb   ']
- let u=A>0?11:2.5,v=A>0?5:4
- for(let j=0;j<pattern.length;j++)for(let i=0;i<pattern[j].length;i++){
- let k=pattern[j][i];if(k!==' ')rect(k==='w'?white:k==='y'?'#ffde47':navy,u+i,v+j,1.05,1.05)}
- rect(light,1,12,4,1);rect(dark,10,13,5,1)
- }
- if(key==='locks'||key==='fringe'){
- for(let j=0;j<8;j++){
- let y=(j*5+3)%7
- rect(j%2?dark:'#ffffff1c',j*2,y,1+(j%2),14-y)
- rect(light,j*2,2+y,1,2)
- rect(dark,j*2,12+j%4,2,4-j%4)}
- }
- if(key==='cap'){
- rect(light,7.6,0,.8,11)
- for(let j=1;j<16;j+=3)rect(white,j,12,1,1)
- for(let j of [3,12])rect(navy,j,5,1,2)
- }
- if(key==='shorts'){rect('#3a5a86',1,1,3,13);rect(board,1,10,14,2);rect(white,1,13,14,1)}
- if(key==='sleeve'){rect(white,1,12,14,2);rect(board,1,9,14,1)}
- c.restore()
-}
-let navy='#10264d'
-
-function limb(x1,y1,x2,y2,width,depth,col){
- let dx=x2-x1,dy=y2-y1
- box((x1+x2)/2,(y1+y2)/2,0,width,Math.hypot(dx,dy)+.085,depth,col,Math.atan2(-dx,dy),col===navy?'shorts':col===shirt?'sleeve':'')
-}
-for(let s of [-1,1]){
-box(s*.45,-.12,0,.4,.21,.56,skin)
-if(moving){
- let hx=s*.31+shift,hy=-.94+crouch,ax=s*.45,ay=-.19
- let dx=ax-hx,dy=ay-hy,len=Math.hypot(dx,dy),bend=Math.sqrt(Math.max(0,.40**2-len*len/4))
- let kx=(hx+ax)/2+s*dy/len*bend,ky=(hy+ay)/2-s*dx/len*bend
- limb(kx,ky,ax,ay,.34,.41,skin)
- limb(hx,hy,kx,ky,.46,.54,navy)
- let arm=.18+s*(.32*turn+.10*sin(phase)+swell)-.36*air+.42*crouch
- let shoulder=s*.43+shift*1.16,sy=-1.52+crouch,ex=shoulder+s*.69*cos(arm),ey=sy+.69*sin(arm)
- let fore=arm-.22+.12*sin(phase*1.31+s)-.32*air
- let wx=ex+s*.48*cos(fore),wy=ey+.48*sin(fore)
- limb(shoulder,sy,ex,ey,.34,.45,shirt);limb(ex,ey,wx,wy,.28,.36,skin)
- 
- if(s===1){box(wx-s*.1*cos(fore),wy-.1*sin(fore),0,.115,.32,.39,navy,s*fore)
- box(wx-s*.1*cos(fore),wy-.1*sin(fore),A>0?.2:-.2,.105,.15,.035,'#67fafb',s*fore)}
- else box(wx-s*.1*cos(fore),wy-.1*sin(fore),0,.075,.32,.39,board,s*fore)
- box(wx+s*.05,wy,0,.2,.3,.38,skin,s*fore)
- continue}
-box(s*.43,-.43,0,.36,.48,.41,skin,s*.17)
-box(s*.31,-.76,0,.49,.5,.56,navy,s*.29,'shorts')
-box(s*.82,-1.47,0,.64,.34,.45,shirt,s*.22)
-box(s*1.29,-1.38,.01,.46,.29,.36,skin,s*.12)
-box(s*1.045,-1.416,0,.09,.354,.463,'#fff6dd',s*.22)
-box(s*.96,-1.433,0,.044,.354,.464,board,s*.22)
-box(s*1.423,-1.358,.01,.095,.324,.39,s===1?navy:board,s*.12)
-if(s===1)box(1.421,-1.359,.22,.11,.14,.036,'#69ecff',.12)
-box(s*1.58,-1.36,.01,.19,.32,.38,skin)
-}
-upper=true;box(0,-1.29,0,girl?.92:1.03,.86,.61,shirt,0,'jersey')
-box(0,-.96,0,1.04,.12,.63,'#fff2cb')
-box(0,-1.72,0,.46,.25,.45,skin)
-box(0,-2.27,0,1.14,1.02,1,skin)
-box(0,-2.82,-.04,1.26,.33,1.14,hair,0,'fringe')
-box(-.32,-2.68,.49,.66,.23,.22,hair,-.09)
-box(.34,-2.73,.46,.62,.22,.24,hair,.12)
-box(0,-2.45,-.46,1.21,.66,.22,hair,0,'locks')
-if(girl){box(0,-1.99,-.53,1.17,.77,.24,hair,0,'locks');if(!cap)box(.12,-3.11,-.26,.66,.39,.66,hair)}
-else if(!cap){box(-.23,-3.01,.12,.78,.2,.77,hair,-.09);box(.33,-2.99,.05,.44,.17,.7,hair,.1)}
-if(cap){
- box(0,-3.02,-.04,1.31,.39,1.19,cap,0,'cap')
- box(0,-3.23,-.04,1.05,.14,.98,cap)
- box(0,-2.87,.74,1.28,.09,.63,cap==='#ff553b'?'#ce3434':'#322895')
- box(0,-3.04,.57,.29,.21,.04,'#fffada')
- box(0,-2.93,-.65,.53,.105,.05,'#fffada')}
-
-for(let side of [-1,1]){
- box(.593*side,-2.31,.015,.122,.235,.243,skin)
- box(.58*side,-2.58,-.067,.106,.27,.54,hair)
-}
-if(!girl&&A<0){
- for(let j=-3;j<=3;j++){
- let n=.085+.073*(.5+.5*cos(j*4.2))
- box(j*.158,-2.14+n*.37,-.516,.16,n,.119,hair)
- }
-}
-if(!cap){
- for(let j=-2;j<=2;j++)box(j*.207,-2.986,-.29,.214,.122+.055*cos(j*2.7),.33,hair,j*.035)
- if(girl)box(.12,-3.015,-.31,.697,.103,.656,board)
-}
-if(lens)for(let side of [-1,1])box(.587*side,-2.3,.14,.052,.09,.79,lens)
-faces.sort((a,b)=>a[0]-b[0])
 // A single shaped deck. Measure longitudinal distance from the stance toward the nose.
 const yaw=ride?.51+(angle-pi-.42)*.74:angle+.62
 const D=cos(yaw),E=sin(yaw),cream='#fff9e6',ink='#092446'
@@ -582,16 +477,91 @@ for(let k of [-1,1]){
 }
 inlay('#101c384d',[-.7,-.26],[.44,-.45],[.69,.13],[-.44,.36])
 c.restore()
-for(let [,col,p,key] of faces){poly(col,...p);if(key)texture(p,key)}
-if(A>.35){
-c.save()
-// Map the facial drawing to the front plane of the block head.
-c.transform(A,.27*B,0,1,-.505*B,-2.27+.27*.505*A)
+// Rounded silhouette with articulated shoulders, wrists, knees and ankles.
+const navy='#10264d',rim='#09203b',ivory='#fff5d8'
+function shape(color,start,...segs){
+ c.beginPath();c.moveTo(...start)
+ for(const p of segs)if(p.length===2)c.lineTo(...p);else if(p.length===4)c.quadraticCurveTo(...p);else c.bezierCurveTo(...p)
+ c.closePath();c.fillStyle=color;c.fill()
+}
+function stroke(col,width,...p){
+ c.strokeStyle=col;c.lineWidth=width;c.lineCap='round';c.lineJoin='round'
+ c.beginPath();c.moveTo(...p[0]);for(let a of p.slice(1))a.length===2?c.lineTo(...a):c.quadraticCurveTo(...a)
+ c.stroke()
+}
+function form(a,b,r,s,color,light=true){
+ const len=Math.hypot(b[1]-a[1],b[0]-a[0])
+ c.save();c.translate(...a);c.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]))
+ let tone=grad(-r,r,shade(color,1.18),color,shade(color,.76))
+ shape(tone,[0,-r],[len,-s],[len+s*1.32,-s,len+s*1.32,s,len,s],[0,r],[-r*1.32,r,-r*1.32,-r,0,-r])
+ if(light)stroke('#fff3bc55',r*.16,[0,-r*.62],[len*.76,-s*.55])
+ c.restore()
+}
+const bodyTime=calm?0:ride?clock:t
+const front=A>0,sideView=sin(angle),sway=shift+.032*sin(bodyTime*2.15),rise=crouch+.022*sin(bodyTime*3)
+const aim=clamp(turn,-1,1),hip=sway*.76,waist=-1.12+rise
+for(let d of [-1,1]){
+ const foot=[d*.47,-.105+sideView*d*.122],knee=[d*(.52+rise*.42)+hip*.65-.066,-.57+rise*.37+sideView*d*.08]
+ oval('#09223957',foot[0],foot[1]+.105,.288,.062)
+ form(foot,knee,.092,.146,skin)
+ form([hip+d*.198,waist+.10],knee,.198,.142,skin)
+ form([hip+d*.185,waist+.07],[knee[0]*.85+hip*.15,knee[1]-.12],.196,.177,navy)
+ const cuff=[knee[0]*.85+hip*.15,knee[1]-.12]
+ stroke(board,.045,[cuff[0]-.135,cuff[1]-.048*d],[cuff[0]+.135,cuff[1]+.048*d])
+ stroke(ivory,.017,[cuff[0]-.14,cuff[1]-.11-.048*d],[cuff[0]+.14,cuff[1]-.11+.048*d])
+ form([foot[0]-.05,foot[1]+.018],[foot[0]+.169,foot[1]+.03],.098,.072,skin)
+ for(let j=0;j<3;j++)oval(shade(skin,1.12),foot[0]+.21-j*.034,foot[1]+.04+j*.012,.022,.021)
+}
+c.save();c.translate(sway,waist);c.rotate(aim*.15+.018*sin(bodyTime*1.7))
+const roll=moving?.12*sin(phase)+aim*.23+.21*air:.045*sin(bodyTime*2)
+for(let d of [-1,1]){
+ let armY=-.69+d*roll, reach=1.39-.16*air-.05*d*aim
+ let shoulder=[d*.335,-.72],elbow=[d*.88,armY+.25+.065*d],wrist=[d*reach,armY+.13-.15*d-.29*air]
+ form(elbow,wrist,.114,.075,skin)
+ form(shoulder,elbow,.161,.11,skin)
+ form(shoulder,[d*.686,armY+.166+.04*d],.18,.15,shirt)
+ stroke(ivory,.051,[d*.59,armY+.255+.04*d],[d*.746,armY+.067+.04*d])
+ c.save();c.translate(...wrist);c.scale(d,1);c.rotate(.17-.28*d+roll*d)
+ form([0,0],[.143,.025],.079,.074,skin)
+ for(let j=0;j<4;j++)stroke(shade(skin,1.08-j*.068),.035,[.135,-.025+j*.031],[.23-.008*j,-.036+j*.045,.286-j*.017,-.025+j*.053])
+ stroke(skin,.058,[.07,.034],[.155,.132])
+ stroke(d>0?navy:board,.082,[-.04,-.067],[-.04,.066])
+ if(d>0){oval(rim,-.04,0,.068);oval('#4ce3e4',-.04,0,.045);stroke(ivory,.012,[-.064,0],[-.03,-.02])}
+ c.restore()
+}
+oval(navy,0,.066,.379,.218)
+form([0,-.8],[0,-1.03],.161,.17,skin)
+let w=girl?.33:.38
+shape(grad(-.95,.05,shade(shirt,1.23),shirt,shade(shirt,.73)),[-.16,-.913],[-.61,-.87,-.47,-.58],[-w+.035,-.31,-w,0],[0,.105,w,0],[w-.035,-.31,.47,-.58],[.61,-.87,.16,-.913],[0,-.77,-.16,-.913])
+stroke('#fff4cf88',.031,[-.365,-.778],[-.283,-.86,-.188,-.858])
+stroke('#07204133',.037,[-w+.043,-.195],[-.14,-.098,.109,-.169])
+stroke(ivory,.056,[-w+.02,-.036],[0,.046,w-.02,-.036])
+stroke(navy,.066,[-.185,-.872],[0,-.696,.185,-.872])
+stroke(board,.022,[-.185,-.896],[0,-.72,.185,-.896])
+// Sunset badge stitched onto the rash guard.
+c.save();if(front){c.translate(.155,-.282);c.scale(.54,.54)}
+oval(navy,0,-.48,.198);oval('#ffca49',0,-.48,.167)
+shape('#0b7098',[-.175,-.46],[-.06,-.66,.08,-.525],[.02,-.53,.022,-.476],[.04,-.404,.174,-.473],[.12,-.268,-.13,-.253,-.175,-.46])
+stroke(ivory,.024,[-.166,-.469],[-.054,-.62,.057,-.526],[-.063,-.489,.066,-.435])
+stroke('#6ce8ed',.029,[-.088,-.39],[0,-.36,.097,-.397]);c.restore()
+c.translate(.046*aim,-1.36);c.rotate(-aim*.21+.021*sin(bodyTime*2.4))
+let dark=shade(hair,.66),shine=shade(hair,1.45)
+if(girl){
+ c.save();c.translate(-.29,-.22);c.rotate(.14*sin(bodyTime*4)+.44*aim+.3*air)
+ shape(grad(0,.92,hair,dark),[0,0],[-.65,-.19,-.237,.49,-.65,.69],[-.16,.83,.008,.23,0,0])
+ stroke(shine,.042,[-.14,.074],[-.316,.19,-.33,.45]);oval(board,-.039,.016,.093,.119);c.restore()
+}
+for(let d of [-1,1]){
+ oval(shade(skin,.94),d*.435,.044,.094,.132);oval(shade(skin,.72),d*.457,.05,.043,.071)
+ if(girl)oval('#ffdc58',d*.467,.154,.038)
+}
+shape(grad(-.4,.51,shade(skin,.86),shade(skin,1.1),skin,shade(skin,.82)),[-.46,-.105],[-.47,-.63,.466,-.63,.46,-.105],[.472,.27,.25,.49,0,.493],[-.25,.49,-.472,.27,-.46,-.105])
+if(front){
+ c.save();c.translate(-.118*sideView,.059);c.scale(.814,.88)
 let ink='#201935',brow=hair==='#ffd359'?'#89512a':hair,blink=t%4.6>4.44
 function line(color,w,x,y,a,b,u,v){
 c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(a,b,u,v);c.stroke()}
-let light=grad(-.43,.5,shade(skin,.84),shade(skin,1.08),skin,shade(skin,.91))
-poly(light,[-.568,-.39],[.568,-.39],[.568,.508],[-.568,.508])
+
 for(let side of [-1,1]){
 c.save();c.scale(side,1)
 oval('#ed604542',.357,.17,.129,.054)
@@ -613,15 +583,6 @@ c.fillStyle='#542037';c.beginPath();c.moveTo(-.211,.244);c.quadraticCurveTo(.019
 line('#fffef3',.043,-.152,.284,.012,.331,.158,.264)
 line('#ff8280',.024,-.065,.363,0,.331,.073,.356)
 line(shade(skin,.7),.018,.181,.207,.22,.193,.24,.232)
-poly(hair,[-.587,-.436],[.58,-.436],[.56,-.195],[.41,-.328],[.18,-.37],[-.21,-.254],[-.141,-.34],[-.45,-.254],[-.56,-.13])
-poly(shade(hair,1.34),[-.46,-.33],[-.07,-.424],[.15,-.424],[-.22,-.344])
-
-for(let d of [-1,1]){
- c.save();c.scale(d,1)
- for(let j=0;j<3;j++){c.fillStyle='#65362366';c.fillRect(.302+.049*j,.173+(j%2)*.037,.018,.018)}
- c.fillStyle='#ffffff33';c.fillRect(.38,-.31,.095,.023)
- c.restore()}
-if(girl)for(let side of [-1,1]){oval('#e59820',side*.535,.251,.041);oval('#ffed87',side*.535,.241,.032)}
 if(lens){
  line('#11294b',.06,-.55,-.075,0,-.045,.55,-.075)
  for(let d of [-1,1]){
@@ -631,7 +592,24 @@ if(lens){
  line('#ffffffcc',.033,.135,.015,.19,-.061,.235,-.085);c.restore()}}
 c.restore()
 }
-c.restore()}
+if(!front){
+ shape(grad(-.6,.41,shine,hair,dark),[-.474,.018],[-.572,-.77,.531,-.818,.481,.024],[.433,.27,.313,.418],[.236,.368],[.176,.464],[.068,.392],[-.091,.461],[-.13,.37],[-.29,.43],[-.441,.281,-.474,.018])
+ for(let j=-3;j<=3;j++)stroke(j%2?shine:dark,.023,[j*.097,-.226],[j*.14+.045,.076,j*.114-.024,.284-.012*j*j])
+ if(lens)stroke(rim,.055,[-.486,.01],[0,.176,.486,.01])
+}else{
+ shape(grad(-.61,.045,shine,hair,dark),[-.453,.06],[-.63,-.31,-.362,-.62,-.09,-.54],[.06,-.62,.353,-.615],[.29,-.537],[.5,-.51,.49,-.25],[.502,-.073,.414,.021],[.389,-.175,.281,-.23],[.118,-.132,-.097,-.14],[-.012,-.24],[-.195,-.131,-.33,-.148],[-.421,-.104,-.453,.06])
+ for(let j=0;j<3;j++)stroke(shine,.024,[-.34+j*.17,-.265],[-.197+j*.17,-.268,-.128+j*.17,-.42])
+}
+if(cap){
+ shape(grad(-.71,-.19,shade(cap,1.32),cap,shade(cap,.72)),[-.522,-.2],[-.542,-.833,.521,-.83,.519,-.2],[0,-.116,-.522,-.2])
+ stroke('#ffffff66',.016,[0,-.648],[-.235,-.53,-.214,-.216])
+ oval(cap,0,-.662,.054,.03)
+ if(front){oval(ivory,-.056,-.417,.12);stroke(navy,.047,[-.132,-.409],[-.067,-.491,-.002,-.425],[.02,-.39])
+ shape(shade(cap,.69),[-.493,-.236],[-.871,-.155,-.361,-.078,.46,-.2],[0,-.31,-.493,-.236])
+ stroke(shade(cap,1.35),.034,[-.584,-.181],[-.108,-.285,.444,-.205])}
+ else{stroke(navy,.079,[-.184,-.213],[.184,-.213]);stroke(ivory,.027,[-.16,-.213],[.066,-.213])}
+}
+c.restore();c.restore()}
 
 
 function palm(x,y,h,dir,now,wind){
@@ -988,17 +966,18 @@ accentUntil=-1;risk=dodges=riskPoints=readyJump=turnLane=0;lastPattern=-1;charge
 
 let dropIndex=0,readyAt=0,introduced=0,lastEvent=null,rainEnd=0,debrisIndex=0
 const stormText={
- de:['Sturm! · Gegen die Pfeile lenken','Ab Level 4 können drei Seitenböen kommen. Die Pfeile zeigen die Windrichtung. Lenke dagegen.','Böe'],
- en:['Storm! · Steer against the arrows','From level 4, storms bring three gusts. Steer against the arrows showing the wind direction.','Gust'],
- es:['¡Tormenta! · Gira contra las flechas','Desde el nivel 4 pueden llegar tres ráfagas. Las flechas muestran el viento. Gira en sentido contrario.','Ráfaga'],
- fr:['Tempête ! · Contre les flèches','Dès le niveau 4, trois rafales peuvent te déporter. Dirige-toi à l’opposé des flèches.','Rafale']}
+ de:['Sturm! · Gegen die Pfeile lenken','Ab Level 4 wechseln drei Doppelböen die Richtung. Gelb warnt vor. Lenke bei Türkis gegen die Pfeile.','Böe'],
+ en:['Storm! · Steer against the arrows','From level 4, storms bring three alternating double gusts. Steer against the arrows showing the wind direction.','Gust'],
+ es:['¡Tormenta! · Gira contra las flechas','Desde el nivel 4 pueden llegar tres ráfagas dobles alternas. Las flechas muestran el viento. Gira en sentido contrario.','Ráfaga'],
+ fr:['Tempête ! · Contre les flèches','Dès le niveau 4, trois doubles rafales alternées peuvent te déporter. Dirige-toi à l’opposé des flèches.','Rafale']}
 let squall=null,stormDue=Infinity,drift=0
 function scheduleStorm(z,pace){
  let dir=Math.random()<.5?1:-1
- let gusts=[dir,-dir,Math.random()<.5?1:-1]
- squall={z,pace,gusts,strength:3.3+Math.random()*1.1,phase:-1,intensity:0,index:0}
+ let gusts=[dir,-dir,dir]
+ squall={z,pace,gusts,strength:7.25+Math.min(1.05,(level-4)*.14)+Math.random()*.55,phase:-1,intensity:0,index:0}
  for(let i=0;i<3;i++){
- let at=z+pace*(i*2.7+2.18),side=gusts[i]
+ let at=z+pace*(i*2.7+2.24),side=gusts[i]
+ objects.push({type:'buoy',x:side*5.12,z:at,need:1.35})
  objects.push({type:i===1?'crate':'log',x:side*2.8,z:at,need:i===1?1.35:.65})
  for(let j=0;j<3;j++)objects.push({type:'star',x:-side*1.35,z:at-pace*(1.02-.4*j)})
  }
@@ -1014,8 +993,9 @@ function updateStorm(){
  q.intensity=clamp(Math.min(elapsed*1.8,(8.6-elapsed)*1.6),0,1)
  q.index=Math.min(2,Math.floor(elapsed/2.7));q.phase=elapsed-q.index*2.7
  q.dir=q.gusts[q.index]
- let u=clamp((q.phase-.84)/1.69,0,1)
- drift=q.dir*q.strength*sin(pi*u)**1.35
+ const pulse=(start,length)=>sin(pi*clamp((q.phase-start)/length,0,1))**1.45
+ q.push=Math.min(1,.92*pulse(.74,.91)+pulse(1.45,1.12))
+ drift=q.dir*q.strength*q.push
 }
 function stormSky(colors){
  let f=squall.intensity
@@ -1034,15 +1014,15 @@ function windSign(){
  c.moveTo(x,y);c.lineTo(x-q.dir*U*(.05+.025*(j%3)),y-U*.012)}
  c.stroke()}
  c.globalAlpha=1
- let r=clamp(U*.023,12,19)
+ let r=clamp(U*.023,12,19)*(calm?1:1+.08*q.push)
  c.translate(W*.5,H*(portrait?.817:.915));c.scale(r,r)
  c.fillStyle='#061d39ed';c.beginPath();c.roundRect(-5,-1,10,2,.56);c.fill()
  c.fillStyle='white';c.textAlign='center'
  c.save();c.scale(.01,.01);c.font='bold 92px Rubik,sans-serif';c.fillText(stormText[lang][2]+' '+(q.index+1)+'/3',-1.88,.28);c.restore()
  c.translate(2.76,0);c.scale(q.dir,1)
  for(let j=-1;j<2;j++){
- let x=j*.96
- poly(q.phase<.84?'#ffde52':'#6ffaff',[x-.5,-.59],[x-.03,-.59],[x+.48,0],[x-.03,.59],[x-.5,.59],[x,0])}
+ let x=j*.96+(calm?0:q.push*.18)
+ poly(q.phase<.74?'#ffde52':'#6ffaff',[x-.5,-.59],[x-.03,-.59],[x+.48,0],[x-.03,.59],[x-.5,.59],[x,0])}
  c.restore()
 }
 
@@ -1069,7 +1049,7 @@ if(rank>=3){
  x=choices[Math.floor(Math.random()*choices.length)]
 }
 turnLane=x
-let gap=rank<3?33-rank:Math.max(23,33-rank*1.28,paceAt(rank+1)*(1.265+.20*Math.random()+.19*Math.max(0,16-rank)/13)),crest=z+gap-6
+let gap=i<4?33-rank:Math.max(21,27-rank*1.12,paceAt(rank+1)*(1.22+.13*Math.random()+.18*Math.max(0,12-rank)/11)),crest=z+gap-6
 let unlocked=eventTiers.filter(([lv])=>lv<=rank)
 if(rank>=4&&!squall&&clock>=stormDue&&clock>=readyAt&&introduced===unlocked.length){
  next+=scheduleStorm(z,paceAt(rank));readyAt=clock+12
@@ -1095,15 +1075,19 @@ for(let j=0;j<3;j++){
 let hard=i>0&&(rank<3?i%3===2:Math.random()<(rank<6?.42:rank<10?.53:.61));if(rank>=3&&lastPattern>=2)hard=false;lastPattern=hard?Math.max(0,lastPattern)+1:0
 let tier=hard?(rank<3?0:rank<6?Math.floor(Math.random()*2):Math.random()<(rank>=11?.62:.35)?2:Math.floor(Math.random()*2)):0
 waves.push({z:crest,h:hard?1.65+tier*.82:.65+i%3*.42+rank*.045,hard,need:hard?[.56,1.26,1.98][tier]:0})
-if(i>0&&(!hard||rank>=9&&Math.random()<.54)){
-for(let j=0;j<(hard?2:rank>=11?4:rank>=5?3:rank>=3?2:1);j++){
-let heightClass=(i-1+j)%3,need=[.65,1.35,2.1][heightClass]
-let variants=[['log','rock','log'],['crate','buoy','rock'],['buoy','rock','buoy']][heightClass]
-let type=hard?'log':variants[(Math.floor(debrisIndex/3)+debrisIndex)%3];debrisIndex++
-let lane=hard?(j?3:-3):rank>=11?[-4.8,-1.6,1.6,4.8][j]:clamp(x+(x>0?-3:3)*j,-5,5)
-objects.push({z:crest,x:lane,type,need:hard?Math.min(need,.65):need,move:rank>=7&&!hard?(rank>=12?.91:.58):0})}
-
-
+if(i>0&&(!hard||rank>=5&&Math.random()<.62)){
+const count=hard?2:rank>=7?4:rank>=2?3:i>=4?2:1
+const phase=Math.random()*pi*2,pace=paceAt(rank)
+const lanes=count===4?[-4.8,-1.6,1.6,4.8]:count===3?[-4.45,0,4.45]:[-2.65,2.65]
+for(let j=0;j<count;j++){
+ let heightClass=(i-1+j)%3,need=[.65,1.35,2.1][heightClass]
+ let variants=[['log','rock','log'],['crate','buoy','rock'],['buoy','rock','buoy']][heightClass]
+ let type=hard?'log':variants[(Math.floor(debrisIndex/3)+debrisIndex)%3];debrisIndex++
+ if(i>=4&&(j===i%count||count===4)&&type==='rock')type=heightClass===0?'log':heightClass===1?'crate':'buoy'
+ const lane=count===1?x:lanes[j],edge=Math.abs(lane)>4
+ const move=i<4||type==='rock'?0:hard?1.12:count===4?(edge?1.16:1.84):edge?1.38:Math.min(2.12,1.32+.16*rank)
+ objects.push({z:crest,x:lane,type,need:hard?.65:need,move,pace,phase:phase+(count===3&&j===1?pi:0),rate:Math.min(2.35,1.36+.11*rank)})
+}
 }
 
 next+=gap}}
@@ -1607,8 +1591,16 @@ if(['jet','kraken','shark'].includes(o.type))zone(o,x,y,s,z);if(o.type==='jet'||
 if(o.type==='shark'){shark(o,x,y,s,z);continue}if(!o.type){breaking(o,x,y,s)
 if(o.hard&&z<32)cue(x,y-.93*s,o.need,s);continue}
 oval('#064e8277',x,y,s*.7,s*.17)
-if(o.need&&o.type!=='rock'){flotsam(o,x,y,s);if(z<24&&Math.abs(o.x-px)<1.25)cue(x,y-(o.need+.4)*s,o.need,s);continue}
-if(o.type==='rock'){let top=y-o.need*s;poly('#263452',[x-s,y],[x-.6*s,y-.78*o.need*s],[x+.25*s,top],[x+s,y]);poly('#686886',[x-s,y],[x-.6*s,y-.78*o.need*s],[x+.25*s,top],[x,y-.17*s]);if(z<24&&Math.abs(o.x-px)<1.25)cue(x,top-.4*s,o.need,s);continue}
+if(o.move&&z<32){
+ const to=proj(o.x+o.move*sin(o.phase),z)[0],dir=Math.sign(to-x)
+ if(Math.abs(to-x)>s*.5){
+ c.save();c.globalAlpha=.78;c.strokeStyle='#ffed84';c.lineWidth=Math.max(2,s*.06)
+ c.beginPath();c.moveTo(x,y+s*.12);c.lineTo(to,y+s*.12);c.stroke()
+ poly('#ffed84',[to+dir*s*.19,y+s*.12],[to-dir*s*.13,y-s*.04],[to-dir*s*.13,y+s*.28]);c.restore()
+ }}
+
+if(o.need&&o.type!=='rock'){flotsam(o,x,y,s);if(z<24&&Math.abs(obstacleX(o)-px)<1.25)cue(x,y-(o.need+.4)*s,o.need,s);continue}
+if(o.type==='rock'){let top=y-o.need*s;poly('#263452',[x-s,y],[x-.6*s,y-.78*o.need*s],[x+.25*s,top],[x+s,y]);poly('#686886',[x-s,y],[x-.6*s,y-.78*o.need*s],[x+.25*s,top],[x,y-.17*s]);if(z<24&&Math.abs(obstacleX(o)-px)<1.25)cue(x,top-.4*s,o.need,s);continue}
 y-=s*(1.09+(calm?0:.12*sin(4*clock+o.z)))
 if(drops.includes(o.type)){token(o.type,x,y,Math.max(11,s*.88));continue}
 if(o.gold){oval('#fff48a66',x,y,s*1.07);glint(x+.58*s,y-.6*s,s*.22)}
@@ -1618,7 +1610,7 @@ if(buffs.shield>clock){
  let cy=base-(jump+1.12)*scale,r=scale*(1.73+.04*sin(clock*5))
  oval('#64eeff38',x,cy,r);c.strokeStyle='#8cffff';c.lineWidth=2.5;c.stroke()
  oval('#ffffffa8',x-r*.52,cy-r*.68,r*.16,r*.056)}
-if(inv<=0||buffs.shield>clock||Math.floor(inv*10)%2)surfer(x,base-jump*scale,scale*.86,pi+.42+vx*.031,vx*.021,true);burstFx(scale,base);windSign()
+if(inv<=0||buffs.shield>clock||Math.floor(inv*10)%2)surfer(x,base-jump*scale,scale*.86,pi+.42+vx*.031,vx*.021-drift*.019,true);burstFx(scale,base);windSign()
 }
 function cue(x,y,need,s){
 if(passed>=5)return;let size=clamp(s*.55,12,22),label='↑ '+tr.cue.split(',')[need<1?0:need<1.8?1:2]
@@ -1706,12 +1698,17 @@ main:has(#home:not([hidden])) #tips{bottom:max(4%,32px)}
 const labels={de:['Updateverlauf','Schließen'],en:['Update history','Close'],es:['Actualizaciones','Cerrar'],fr:['Mises à jour','Fermer']}
 // Add each release at the top. The first entry sets the menu version.
 const releases=[
-{version:'6.0.1',
+{version:'1.1',
+ de:'Die Crew hat neue Gesichter und bewegt sich geschmeidiger. Ab Welle 5 kreuzen Bojen und Treibgut deinen Weg. Gelbe Markierungen zeigen, wo sie ankommen. Im Sturm wechseln drei Doppelböen die Richtung. Gelbe Pfeile warnen dich vor, türkise zeigen den Schub.',
+ en:'Meet the redesigned crew. From wave 5, debris drifts across your path. Storms bring three alternating double gusts. Yellow arrows warn you, turquoise arrows show the push.',
+ es:'Los surfistas tienen un nuevo aspecto. A partir de la quinta ola, los obstáculos se desplazan. Tres ráfagas dobles alternan de dirección. Las flechas amarillas avisan y las turquesas indican el empuje.',
+ fr:'Les surfeurs changent de look. Dès la cinquième vague, les débris dérivent. Trois doubles rafales alternent de sens. Les flèches jaunes préviennent, les turquoise indiquent la poussée.'},
+{version:'1.0.1',
  de:'Über den Versionsbutton im Hauptmenü kannst du jetzt alle Änderungen nachlesen. Unten rechts findest du den Copyright-Hinweis.',
  en:'Select the version button in the main menu to see what changed. The copyright notice is in the bottom right corner.',
  es:'Pulsa el botón de versión en el menú principal para ver las novedades. El aviso de derechos de autor aparece abajo a la derecha.',
  fr:'Dans le menu principal, touche le bouton de version pour voir les nouveautés. La mention de copyright apparaît en bas à droite.'},
-{version:'6.0',
+{version:'1.0',
  de:'Steuere dein Board per Touch auf dem iPhone. Neue Musik und Effekte begleiten dich auf schwierigeren Wellen. Das Surfboard hat eine neue Form und ein geriffeltes Grip-Pad.',
  en:'Ride with touch controls on iPhone. Take on tougher waves with new music and sound effects. Your board has a new shape and a textured grip pad.',
  es:'Surfea con controles táctiles en el iPhone. Afronta olas más difíciles con música y efectos nuevos. La tabla tiene una nueva forma y una superficie antideslizante.',
@@ -1745,3 +1742,4 @@ dlg.onclick=e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clie
 })()
 </script>
 </html>
+
