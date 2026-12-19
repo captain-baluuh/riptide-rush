@@ -1,5 +1,5 @@
 
-const version='rush-v6-0-1-'+encodeURIComponent(self.registration.scope)
+const version='rush-v1-2-'+encodeURIComponent(self.registration.scope)
 const files=['index.html','app.webmanifest','icon180.png','icon192.png','icon512.png']
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(cache=>cache.addAll(files))))
 self.addEventListener('fetch',e=>{

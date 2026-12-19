@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#072e52"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Riptide Rush"><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><title>Riptide Rush 1.1</title>
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#072e52"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Riptide Rush"><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon180.png"><title>Riptide Rush 1.2</title>
 <style>
 /* Rubik – Copyright (c) 2015 by Hubert & Fischer. All rights reserved. Hebrew characters (c) 2016 by Meir Sadan.
 # SIL Open Font
@@ -237,10 +237,7 @@ h1{font-size:min(8.35vw,15vh);-webkit-text-stroke:.062em var(--ink)}
 #seasons{display:flex;justify-content:center;gap:8px;margin:12px auto 18px}
 #seasons button{font:700 14px Rubik,sans-serif;min-width:92px}
 #seasons [aria-pressed=true]{background:var(--sun)}
-#bar{left:4%;width:61%}
-#energy{position:absolute;top:calc(100% + 6px);right:4%;width:27%;height:5px;border-radius:4px;background:#082a50ae}
-#energy:before{content:'↓';position:absolute;right:101%;top:-.4em;font:bold 12px Rubik;color:#fff;text-shadow:0 1px 2px #174059}
-#fuel{background:#56f6df;border-radius:inherit;height:100%}
+#bar{left:4%;width:92%}
 #touch{align-items:center;bottom:max(3%,calc(env(safe-area-inset-bottom) + 10px));left:max(4%,env(safe-area-inset-left));right:max(4%,env(safe-area-inset-right))}
 #pad{width:min(43vw,235px);height:88px;display:grid;align-items:center;pointer-events:auto}
 #rail{height:56px;display:flex;align-items:center;justify-content:space-between;border:2px solid #fff9;border-radius:40px;padding:0 12px;position:relative;background:#052a50bf;box-shadow:0 4px 0 #05244288;font-size:14px;color:#aaeefc}
@@ -248,7 +245,6 @@ h1{font-size:min(8.35vw,15vh);-webkit-text-stroke:.062em var(--ink)}
 #knob:after{content:'';position:absolute;inset:13px;border:3px solid #1d6794;border-radius:50%}
 #action{display:flex;align-items:center;gap:10px}
 #touch button{border:3px solid #06284e;border-radius:50%;width:clamp(62px,19vw,84px);height:clamp(62px,19vw,84px);opacity:1;font:bold 35px Rubik,sans-serif;display:grid;place-items:center;padding:0;touch-action:none}
-#touch #slowBtn{width:clamp(48px,14vw,62px);height:clamp(48px,14vw,62px);font-size:25px;background:radial-gradient(closest-side,#0c446a 77%,transparent 80%),conic-gradient(#57f4dc var(--energy,360deg),#19486c 0);color:white}
 #touch *{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #touch button:hover{transform:none}
 #touch button:active{transform:scale(.94)}
@@ -286,7 +282,6 @@ h1{font-size:min(8.35vw,15vh);-webkit-text-stroke:.062em var(--ink)}
 @media(max-height:500px) and (pointer:coarse){
  #touch{bottom:max(6px,env(safe-area-inset-bottom))}
  #touch button{width:62px;height:62px}
- #touch #slowBtn{width:46px;height:46px}
  #pad{height:66px}
  #powers{top:54px}
  #notices{top:57px}
@@ -294,23 +289,29 @@ h1{font-size:min(8.35vw,15vh);-webkit-text-stroke:.062em var(--ink)}
  #home:has(#name:focus) h1,#home:has(#name:focus) .closet{display:none}
 }
 @media(max-width:365px){#hud{gap:3px;font-size:10px}#hud:not([hidden])+.row #music{display:none}#record{font-size:9px}}
+#tilt{display:none}
+@media(any-pointer:coarse),(max-width:720px){
+ #home #tilt,#modal #tilt{display:block;width:auto;min-height:42px;padding:8px 14px;margin:10px auto;border:2px solid #90e9ff;border-radius:22px;background:#082f51;color:white;box-shadow:0 3px #041e39;font:700 14px Rubik,sans-serif}
+ #home #tilt[aria-pressed=true],#modal #tilt[aria-pressed=true]{color:#052743;background:#61fadb}
+}
+@media(min-aspect-ratio:4/5){#home #tilt{position:absolute;left:110%;top:40%;white-space:nowrap}}
 </style>
 <canvas id="sea"></canvas><main>
-<nav><button class="badge" id="record">★ <span id="boardLabel">Bestenliste</span> · <b id="best">0</b></button><div id="hud" hidden><span id="player"></span><div id="bar"><div id="progress"></div></div><div id="energy"><div id="fuel"></div></div><span id="life"></span><span id="timer"></span><span id="score"></span><b id="combo"></b><span id="level"></span></div><div class="row"><label id="locale"><span id="flag" aria-hidden="true"></span><span id="longLang"></span><span id="shortLang"></span> ▾<select id="language"><option lang="de" value="de">Deutsch</option><option lang="en" value="en">English</option><option lang="es" value="es">Español</option><option lang="fr" value="fr">Français</option></select></label><button class="audio" id="music" aria-label="Hintergrundmusik" aria-pressed="true">♫</button><button class="audio" id="sound" aria-label="Spieleffekte" aria-pressed="true">FX</button><button id="help" aria-label="Spielregeln">?</button><button id="pause" hidden aria-label="Pause">Ⅱ</button></div></nav>
-<section id="panel"><div id="home"><h1>RIPTIDE<span>RUSH</span></h1><div id="version">1.1 &nbsp; / &nbsp; RIDE THE RUSH</div><label id="identity"><span id="nameLabel">Name</span><input id="name" maxlength="16" placeholder="Dein Name" autocomplete="off" spellcheck="false" enterkeyhint="go"></label><button class="go" id="play">▶ &nbsp; LOS GEHT’S</button><div class="closet"><button id="custom"></button><button id="loot"></button></div></div>
+<nav><button class="badge" id="record">★ <span id="boardLabel">Bestenliste</span> · <b id="best">0</b></button><div id="hud" hidden><span id="player"></span><div id="bar"><div id="progress"></div></div><span id="life"></span><span id="timer"></span><span id="score"></span><b id="combo"></b><span id="level"></span></div><div class="row"><label id="locale"><span id="flag" aria-hidden="true"></span><span id="longLang"></span><span id="shortLang"></span> ▾<select id="language"><option lang="de" value="de">Deutsch</option><option lang="en" value="en">English</option><option lang="es" value="es">Español</option><option lang="fr" value="fr">Français</option></select></label><button class="audio" id="music" aria-label="Hintergrundmusik" aria-pressed="true">♫</button><button class="audio" id="sound" aria-label="Spieleffekte" aria-pressed="true">FX</button><button id="help" aria-label="Spielregeln">?</button><button id="pause" hidden aria-label="Pause">Ⅱ</button></div></nav>
+<section id="panel"><div id="home"><h1>RIPTIDE<span>RUSH</span></h1><div id="version">1.2 &nbsp; / &nbsp; RIDE THE RUSH</div><label id="identity"><span id="nameLabel">Name</span><input id="name" maxlength="16" placeholder="Dein Name" autocomplete="off" spellcheck="false" enterkeyhint="go"></label><button class="go" id="play">▶ &nbsp; LOS GEHT’S</button><div class="closet"><button id="custom"></button><button id="loot"></button></div><button id="tilt" aria-live="polite"></button></div>
 <div class="card" id="edit" hidden><h2 id="look">Dein Look</h2><button id="switch"></button><div id="collection" hidden><div id="summary"></div><div id="track"><div id="fill"></div></div><div id="grid"></div><div id="hint"></div></div><div id="options"></div><button class="go wide" id="done">Fertig ✓</button></div></section>
-<div id="notices" aria-live="polite"><div id="stage"></div><div id="pop"></div></div><div id="msg"></div><section class="card" id="modal" hidden><h2 id="title"></h2><p id="desc"></p><div id="seasons" hidden><button id="nowRank">1.1</button><button id="oldRank">Beta</button></div><div id="ranking" hidden></div><button class="go wide" id="again"></button><br><br><button id="ranks" hidden>Top 10</button><button id="back">Hauptmenü</button></section>
-<div id="powers" hidden></div><footer id="tips"><span><kbd>←</kbd><kbd>→</kbd> <span id="steer"></span></span><span><kbd>↑</kbd> <span id="jumpTip"></span></span><span><kbd>↓</kbd> <span id="brake"></span></span></footer>
-<div id="touch" hidden><div id="pad" role="group"><div id="rail"><span>◀</span><i id="knob"></i><span>▶</span></div></div><div id="action"><button id="slowBtn" data-k="Down">↓</button><button id="jumpBtn" class="go" data-k="Up">↑</button></div></div></main>
+<div id="notices" aria-live="polite"><div id="stage"></div><div id="pop"></div></div><div id="msg"></div><section class="card" id="modal" hidden><h2 id="title"></h2><p id="desc"></p><div id="seasons" hidden><button id="nowRank">1.2</button><button id="oldRank">Beta</button></div><div id="ranking" hidden></div><button class="go wide" id="again"></button><br><br><button id="ranks" hidden>Top 10</button><button id="back">Hauptmenü</button></section>
+<div id="powers" hidden></div><footer id="tips"><span><kbd>←</kbd><kbd>→</kbd> <span id="steer"></span></span><span><kbd>↑</kbd> <span id="jumpTip"></span></span></footer>
+<div id="touch" hidden><div id="pad" role="group"><div id="rail"><span>◀</span><i id="knob"></i><span>▶</span></div></div><div id="action"><button id="jumpBtn" class="go" data-k="Up">↑</button></div></div></main>
 <script>
 const $=id=>document.getElementById(id),c=$('sea').getContext('2d'),sin=Math.sin,cos=Math.cos,pi=Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 let W,H,U,portrait,t=0,mode='home',rider=[0,1,0,0,0],best=0
-let archive=[],legacy=0,archived=false,risk=0,dodges=0,riskPoints=0,charge=1,braking=false,locked=false,readyJump=0,axis=0,thumb=null,turnLane=0,lastPattern=-1
+let archive=[],legacy=0,archived=false,risk=0,dodges=0,riskPoints=0,readyJump=0,axis=0,thumb=null,turnLane=0,lastPattern=-1
 const copy6={
-de:['Archiv','Gesamtrekord','Bremskraft','Ziehe links zum Lenken. Halte ↑ für höhere Sprünge. ↓ bremst, bis die Leiste leer ist. Loslassen lädt sie auf.','Knapp vorbei bringt 100 oder 200 Punkte. Drei knappe Manöver in Folge bringen 500 extra. Treffer oder ein weiter Abstand unterbrechen die Serie. Ab Level 16 läuft Endless Rush.','Knappe Manöver','Mehr Tempo','Nach hohen Sprüngen brauchst du kurz zum Landen.'],
-en:['Archive','All-time best','Brake energy','Drag on the left to steer. Hold ↑ to jump higher. ↓ brakes until the bar runs out. Release to recharge.','Close dodges earn 100 or 200 points. Three in a row earn 500 extra. Hits or wide passes reset the streak. Endless Rush starts at level 16.','Near misses','Speed up','High jumps need a little more recovery time.'],
-es:['Archivo','Mejor marca','Freno','Desliza a la izquierda para girar. Mantén ↑ para saltar más alto. ↓ frena hasta agotar la barra. Suelta para recargar.','Esquivar por poco da 100 o 200 puntos. Tres seguidos suman 500 extra. Un golpe o pasar lejos corta la racha. Endless Rush comienza en el nivel 16.','Esquivas','Más velocidad','Tras un salto alto necesitas un instante para recuperarte.'],
-fr:['Archives','Meilleur score','Frein','Glisse le pouce gauche pour tourner. Maintiens ↑ pour sauter plus haut. ↓ freine tant que la jauge le permet. Relâche pour recharger.','Frôle un obstacle pour gagner 100 ou 200 points. Trois esquives serrées de suite rapportent 500 points de plus. Un choc ou un écart trop grand annule la série. Endless Rush commence au niveau 16.','Esquives','Plus vite','Après un saut haut, il faut un instant pour se rétablir.']}
+de:['Archiv','Gesamtrekord','','','Knapp vorbei bringt 100 oder 200 Punkte. Drei knappe Manöver in Folge bringen 500 extra. Treffer oder ein weiter Abstand unterbrechen die Serie. Ab Level 16 läuft Endless Rush.','Knappe Manöver','Mehr Tempo','Nach hohen Sprüngen brauchst du kurz zum Landen.'],
+en:['Archive','All-time best','','','Close dodges earn 100 or 200 points. Three in a row earn 500 extra. Hits or wide passes reset the streak. Endless Rush starts at level 16.','Near misses','Speed up','High jumps need a little more recovery time.'],
+es:['Archivo','Mejor marca','','','Esquivar por poco da 100 o 200 puntos. Tres seguidos suman 500 extra. Un golpe o pasar lejos corta la racha. Endless Rush comienza en el nivel 16.','Esquivas','Más velocidad','Tras un salto alto necesitas un instante para recuperarte.'],
+fr:['Archives','Meilleur score','','','Frôle un obstacle pour gagner 100 ou 200 points. Trois esquives serrées de suite rapportent 500 points de plus. Un choc ou un écart trop grand annule la série. Endless Rush commence au niveau 16.','Esquives','Plus vite','Après un saut haut, il faut un instant pour se rétablir.']}
 function recordScore(){return Math.max(legacy,best)}
 function paceAt(n){return n<=10?10.5+n*1.05:21+Math.min(6,n-10)*.92+3.3*(1-Math.exp(-Math.max(0,n-16)/8))}
 function warningTime(n){return Math.max(1.16,2.1-.061*Math.max(0,n-4))}
@@ -325,7 +326,7 @@ function closePass(margin){
 }
 function obstacleX(o){
  if(!o.move)return o.x
- // Distance-based drift keeps warnings, rendering and collisions in sync even under braking.
+ // Distance-based drift keeps warnings, rendering and collisions in sync.
  const approach=Math.max(0,(o.z-dist)/o.pace-.19)
  const u=approach<.35?approach*approach/.7:approach-.175
  return o.x+o.move*sin(o.phase-u*o.rate)
@@ -359,7 +360,7 @@ function art(type,tone){
  return '<svg viewBox="0 0 48 48" aria-hidden="true" fill="'+tone+'" stroke="#123856" stroke-width="2.5">'+shape[type]+'</svg>'
 }
 function showCloset(open){
- preview=-1;closet=open;screen('edit');$('options').hidden=open;$('collection').hidden=!open
+ preview=-1;closet=open;showScreen('edit');$('options').hidden=open;$('collection').hidden=!open
  $('switch').textContent=open?tr.custom:'★ '+wardrobe[lang][0]
  $('look').textContent=open?wardrobe[lang][0]:tr.look
  if(open)renderGear();else options()
@@ -387,7 +388,7 @@ function renderGear(){
  b.onclick=()=>choose(i);grid.appendChild(b)})
 }
 $('loot').onclick=()=>showCloset(true);$('switch').onclick=()=>showCloset(!closet)
-const translations={"de":{"longLang":"Deutsch","language":"Sprache","boardLabel":"Bestenliste","nameLabel":"Name","placeholder":"Dein Name","validation":"Gib deinen Spielernamen ein.","play":"Los geht’s","custom":"Figur anpassen","look":"Dein Look","done":"Fertig","back":"Hauptmenü","steer":"Lenken","jumpTip":"Tippen · Halten für hohe Sprünge","brake":"Bremsen","controls":"Links,Rechts,Bremsen,Springen","labels":"Figur,Haut,Haare,Shirt,Board","figures":"Surfer,Surferin","music":"Musik","sound":"Spieleffekte","on":"An","off":"Aus","empty":"Beende deine erste Runde, um dich einzutragen.","time":"Zeit","lv":"Lv.","pts":"Punkte","local":"Auf diesem Gerät","session":"Nur für diese Sitzung","help":"So spielst du","pause":"Pause","resume":"Drücke P oder Esc zum Fortsetzen.","again":"Nochmal","next":"Weiter","base":"Spielpunkte","bonus":"Zeitbonus","level":"Level","rank":"Platz","best":"Rekord","speed":"Höheres Tempo","max":"Maximales Tempo","double":"Zwei Hindernisse","triple":"Drei Hindernisse","more":"Mehr Brecher","perfect":"Perfekt!","cue":"KURZ,MITTEL,HALTEN","rules":"← → Lenken · ↑ oder Leertaste zum Springen · ↓ Bremsen<br>Je länger du drückst, desto höher springst du. Weiche Hindernissen aus oder spring darüber. Überspringe rote Brecher. Die Sprunghinweise verschwinden nach fünf Wellen.<br><br>+5 Punkte pro Sekunde. Spring kurz vor dem Kamm für 150 Punkte. Alle 20 Sekunden steigt das Level. Der gelbe Balken zeigt deinen Fortschritt.<br><br>★ 50 Punkte pro Stern. Jeder dritte erhöht den Multiplikator bis ×5. Ein verpasster Stern beendet die Serie. Grüne Kreuze geben ein Leben zurück.<br>♫ Musik · FX Spieleffekte"},"en":{"longLang":"English","language":"Language","boardLabel":"Leaderboard","nameLabel":"Name","placeholder":"Your name","validation":"Enter your player name.","play":"Play","custom":"Customize surfer","look":"Your look","done":"Done","back":"Main menu","steer":"Steer","jumpTip":"Tap · Hold to jump higher","brake":"Brake","controls":"Left,Right,Brake,Jump","labels":"Surfer,Skin,Hair,Shirt,Board","figures":"Male,Female","music":"Music","sound":"Sound effects","on":"On","off":"Off","empty":"Finish your first ride to join the leaderboard.","time":"Time","lv":"Lv.","pts":"Points","local":"On this device","session":"This session only","help":"How to play","pause":"Paused","resume":"Press P or Esc to resume.","again":"Play again","next":"Resume","base":"Ride points","bonus":"Time bonus","level":"Level","rank":"Rank","best":"Best","speed":"Speed up","max":"Top speed","double":"Two obstacles","triple":"Three obstacles","more":"More breakers","perfect":"Perfect!","cue":"TAP,MEDIUM,HOLD","rules":"← → Steer · ↑ or Space to jump · ↓ Brake<br>Hold longer to jump higher. Dodge obstacles or jump over them. Jump over red breakers. Jump tips disappear after five waves.<br><br>Earn 5 points per second. Jump just before a crest for 150 points. Level up every 20 seconds. The yellow bar shows your progress.<br><br>★ 50 points per star. Every third star raises the multiplier up to ×5. Miss one and the streak ends. Green crosses restore one life.<br>♫ Music · FX Sound effects"},"es":{"longLang":"Español","language":"Idioma","boardLabel":"Clasificación","nameLabel":"Nombre","placeholder":"Tu nombre","validation":"Escribe tu nombre de jugador.","play":"Jugar","custom":"Personalizar surfista","look":"Tu estilo","done":"Listo","back":"Menú principal","steer":"Girar","jumpTip":"Toca · Mantén para saltar más alto","brake":"Frenar","controls":"Izquierda,Derecha,Frenar,Saltar","labels":"Personaje,Piel,Pelo,Camiseta,Tabla","figures":"Chico,Chica","music":"Música","sound":"Efectos de sonido","on":"Sí","off":"No","empty":"Termina tu primera partida para entrar en la clasificación.","time":"Tiempo","lv":"Niv.","pts":"Puntos","local":"En este dispositivo","session":"Solo esta sesión","help":"Cómo jugar","pause":"Pausa","resume":"Pulsa P o Esc para continuar.","again":"Otra vez","next":"Continuar","base":"Puntos de juego","bonus":"Bono de tiempo","level":"Nivel","rank":"Puesto","best":"Récord","speed":"Más velocidad","max":"Velocidad máxima","double":"Dos obstáculos","triple":"Tres obstáculos","more":"Más olas rompientes","perfect":"¡Perfecto!","cue":"TOQUE,MEDIO,MANTÉN","rules":"← → Girar · ↑ o espacio para saltar · ↓ Frenar<br>Cuanto más tiempo pulses, más alto saltarás. Esquiva los obstáculos o salta sobre ellas. Salta las olas marcadas en rojo. Las pistas desaparecen tras cinco olas.<br><br>Ganas 5 puntos por segundo. Salta justo antes de la cresta para ganar 150 puntos. Cada 20 segundos subes de nivel. La barra amarilla indica tu progreso.<br><br>★ 50 puntos por estrella. Cada tres estrellas aumenta el multiplicador hasta ×5. Si pierdes una, se corta la racha. Las cruces verdes te devuelven una vida.<br>♫ Música · FX Efectos de sonido"},"fr":{"longLang":"Français","language":"Langue","boardLabel":"Classement","nameLabel":"Nom","placeholder":"Ton nom","validation":"Saisis ton pseudo.","play":"Jouer","custom":"Personnaliser","look":"Ton style","done":"Terminé","back":"Menu principal","steer":"Diriger","jumpTip":"Appuie · Maintiens pour sauter plus haut","brake":"Freiner","controls":"Gauche,Droite,Freiner,Sauter","labels":"Personnage,Peau,Cheveux,T-shirt,Planche","figures":"Surfeur,Surfeuse","music":"Musique","sound":"Effets sonores","on":"Activé","off":"Désactivé","empty":"Termine ta première partie pour apparaître au classement.","time":"Temps","lv":"Niv.","pts":"Points","local":"Sur cet appareil","session":"Cette session seulement","help":"Comment jouer","pause":"Pause","resume":"Appuie sur P ou Échap pour reprendre.","again":"Rejouer","next":"Reprendre","base":"Points de jeu","bonus":"Bonus de temps","level":"Niveau","rank":"Rang","best":"Record","speed":"Plus vite","max":"Vitesse maximale","double":"Deux obstacles","triple":"Trois obstacles","more":"Plus de déferlantes","perfect":"Parfait !","cue":"BREF,MOYEN,MAINTIENS","rules":"← → Diriger · ↑ ou espace pour sauter · ↓ Freiner<br>Plus tu maintiens la touche, plus tu sautes haut. Évite les obstacles ou saute par-dessus. Franchis les vagues rouges en sautant. Les indications disparaissent après cinq vagues.<br><br>Tu gagnes 5 points par seconde. Saute juste avant la crête pour gagner 150 points. Tu montes de niveau toutes les 20 secondes. La barre jaune indique ta progression.<br><br>★ 50 points par étoile. Toutes les trois étoiles, le multiplicateur augmente jusqu’à ×5. Une étoile manquée met fin à la série. Les croix vertes rendent une vie.<br>♫ Musique · FX Effets sonores"}}
+const translations={"de":{"longLang":"Deutsch","language":"Sprache","boardLabel":"Bestenliste","nameLabel":"Name","placeholder":"Dein Name","validation":"Gib deinen Spielernamen ein.","play":"Los geht’s","custom":"Figur anpassen","look":"Dein Look","done":"Fertig","back":"Hauptmenü","steer":"Lenken","jumpTip":"Tippen · Halten für hohe Sprünge","controls":"Links,Rechts,Springen","labels":"Figur,Haut,Haare,Shirt,Board","figures":"Surfer,Surferin","music":"Musik","sound":"Spieleffekte","on":"An","off":"Aus","empty":"Beende deine erste Runde, um dich einzutragen.","time":"Zeit","lv":"Lv.","pts":"Punkte","local":"Auf diesem Gerät","session":"Nur für diese Sitzung","help":"So spielst du","pause":"Pause","resume":"Drücke P oder Esc zum Fortsetzen.","again":"Nochmal","next":"Weiter","base":"Spielpunkte","bonus":"Zeitbonus","level":"Level","rank":"Platz","best":"Rekord","speed":"Höheres Tempo","max":"Maximales Tempo","double":"Zwei Hindernisse","triple":"Drei Hindernisse","more":"Mehr Brecher","perfect":"Perfekt!","cue":"KURZ,MITTEL,HALTEN","rules":"← → Lenken · ↑ oder Leertaste zum Springen<br>Je länger du drückst, desto höher springst du. Weiche Hindernissen aus oder spring darüber. Überspringe rote Brecher. Die Sprunghinweise verschwinden nach fünf Wellen.<br><br>+5 Punkte pro Sekunde. Spring kurz vor dem Kamm für 150 Punkte. Alle 20 Sekunden steigt das Level. Der gelbe Balken zeigt deinen Fortschritt.<br><br>★ 50 Punkte pro Stern. Jeder dritte erhöht den Multiplikator bis ×5. Ein verpasster Stern beendet die Serie. Grüne Kreuze geben ein Leben zurück.<br>♫ Musik · FX Spieleffekte"},"en":{"longLang":"English","language":"Language","boardLabel":"Leaderboard","nameLabel":"Name","placeholder":"Your name","validation":"Enter your player name.","play":"Play","custom":"Customize surfer","look":"Your look","done":"Done","back":"Main menu","steer":"Steer","jumpTip":"Tap · Hold to jump higher","controls":"Left,Right,Jump","labels":"Surfer,Skin,Hair,Shirt,Board","figures":"Male,Female","music":"Music","sound":"Sound effects","on":"On","off":"Off","empty":"Finish your first ride to join the leaderboard.","time":"Time","lv":"Lv.","pts":"Points","local":"On this device","session":"This session only","help":"How to play","pause":"Paused","resume":"Press P or Esc to resume.","again":"Play again","next":"Resume","base":"Ride points","bonus":"Time bonus","level":"Level","rank":"Rank","best":"Best","speed":"Speed up","max":"Top speed","double":"Two obstacles","triple":"Three obstacles","more":"More breakers","perfect":"Perfect!","cue":"TAP,MEDIUM,HOLD","rules":"← → Steer · ↑ or Space to jump<br>Hold longer to jump higher. Dodge obstacles or jump over them. Jump over red breakers. Jump tips disappear after five waves.<br><br>Earn 5 points per second. Jump just before a crest for 150 points. Level up every 20 seconds. The yellow bar shows your progress.<br><br>★ 50 points per star. Every third star raises the multiplier up to ×5. Miss one and the streak ends. Green crosses restore one life.<br>♫ Music · FX Sound effects"},"es":{"longLang":"Español","language":"Idioma","boardLabel":"Clasificación","nameLabel":"Nombre","placeholder":"Tu nombre","validation":"Escribe tu nombre de jugador.","play":"Jugar","custom":"Personalizar surfista","look":"Tu estilo","done":"Listo","back":"Menú principal","steer":"Girar","jumpTip":"Toca · Mantén para saltar más alto","controls":"Izquierda,Derecha,Saltar","labels":"Personaje,Piel,Pelo,Camiseta,Tabla","figures":"Chico,Chica","music":"Música","sound":"Efectos de sonido","on":"Sí","off":"No","empty":"Termina tu primera partida para entrar en la clasificación.","time":"Tiempo","lv":"Niv.","pts":"Puntos","local":"En este dispositivo","session":"Solo esta sesión","help":"Cómo jugar","pause":"Pausa","resume":"Pulsa P o Esc para continuar.","again":"Otra vez","next":"Continuar","base":"Puntos de juego","bonus":"Bono de tiempo","level":"Nivel","rank":"Puesto","best":"Récord","speed":"Más velocidad","max":"Velocidad máxima","double":"Dos obstáculos","triple":"Tres obstáculos","more":"Más olas rompientes","perfect":"¡Perfecto!","cue":"TOQUE,MEDIO,MANTÉN","rules":"← → Girar · ↑ o espacio para saltar<br>Cuanto más tiempo pulses, más alto saltarás. Esquiva los obstáculos o salta sobre ellas. Salta las olas marcadas en rojo. Las pistas desaparecen tras cinco olas.<br><br>Ganas 5 puntos por segundo. Salta justo antes de la cresta para ganar 150 puntos. Cada 20 segundos subes de nivel. La barra amarilla indica tu progreso.<br><br>★ 50 puntos por estrella. Cada tres estrellas aumenta el multiplicador hasta ×5. Si pierdes una, se corta la racha. Las cruces verdes te devuelven una vida.<br>♫ Música · FX Efectos de sonido"},"fr":{"longLang":"Français","language":"Langue","boardLabel":"Classement","nameLabel":"Nom","placeholder":"Ton nom","validation":"Saisis ton pseudo.","play":"Jouer","custom":"Personnaliser","look":"Ton style","done":"Terminé","back":"Menu principal","steer":"Diriger","jumpTip":"Appuie · Maintiens pour sauter plus haut","controls":"Gauche,Droite,Sauter","labels":"Personnage,Peau,Cheveux,T-shirt,Planche","figures":"Surfeur,Surfeuse","music":"Musique","sound":"Effets sonores","on":"Activé","off":"Désactivé","empty":"Termine ta première partie pour apparaître au classement.","time":"Temps","lv":"Niv.","pts":"Points","local":"Sur cet appareil","session":"Cette session seulement","help":"Comment jouer","pause":"Pause","resume":"Appuie sur P ou Échap pour reprendre.","again":"Rejouer","next":"Reprendre","base":"Points de jeu","bonus":"Bonus de temps","level":"Niveau","rank":"Rang","best":"Record","speed":"Plus vite","max":"Vitesse maximale","double":"Deux obstacles","triple":"Trois obstacles","more":"Plus de déferlantes","perfect":"Parfait !","cue":"BREF,MOYEN,MAINTIENS","rules":"← → Diriger · ↑ ou espace pour sauter<br>Plus tu maintiens la touche, plus tu sautes haut. Évite les obstacles ou saute par-dessus. Franchis les vagues rouges en sautant. Les indications disparaissent après cinq vagues.<br><br>Tu gagnes 5 points par seconde. Saute juste avant la crête pour gagner 150 points. Tu montes de niveau toutes les 20 secondes. La barre jaune indique ta progression.<br><br>★ 50 points par étoile. Toutes les trois étoiles, le multiplicateur augmente jusqu’à ×5. Une étoile manquée met fin à la série. Les croix vertes rendent une vie.<br>♫ Musique · FX Effets sonores"}}
 const seaText={"de":["Zwei Hindernisse","Drei Hindernisse","Weiche Felsen aus","Weiche Hindernissen aus","Jetski! · Rote Zone meiden oder springen","Sternenregen · 100 Punkte pro Stern","Krake! · Durch die grüne Lücke","Doppel-Jetski · Zwei Angriffswellen","Gemeistert!","Ab Level 3 kreuzen Jetskis deinen Weg. Meide die rote Zone oder spring. Ab Level 5 bringt der Sternenregen 100 Basispunkte pro Stern. Ab Level 7 musst du zwischen den Tentakeln durch die grüne Lücke steuern. Ab Level 9 kommen auch zwei Jetskis nacheinander."],"en":["Two obstacles","Three obstacles","Dodge rocks","Dodge obstacles","Jet ski! · Avoid red or jump","Star shower · 100 points per star","Kraken! · Aim for the green gap","Twin jet skis · Two passes","Cleared!","From level 3, dodge the red jet ski zone or jump. From level 5, star showers award 100 base points per star. From level 7, steer through the green gap between the tentacles. From level 9, look out for two jet skis in a row."],"es":["Dos obstáculos","Tres obstáculos","Esquiva las rocas","Esquiva los obstáculos","¡Moto de agua! · Evita el rojo o salta","Lluvia de estrellas · 100 puntos por estrella","¡Kraken! · Pasa por la zona verde","Dos motos · Dos pasadas","¡Superado!","Desde el nivel 3, evita la zona roja de la moto de agua o salta. Desde el 5, cada estrella de la lluvia vale 100 puntos base. Desde el 7, pasa por la zona verde entre los tentáculos. Desde el 9 pueden aparecer dos motos seguidas."],"fr":["Deux obstacles","Trois obstacles","Évite les rochers","Évite les obstacles","Jet-ski ! · Évite le rouge ou saute","Pluie d’étoiles · 100 points par étoile","Kraken ! · Vise le passage vert","Deux jet-skis · Deux passages","Bien joué !","Dès le niveau 3, évite la zone rouge du jet-ski ou saute. Dès le niveau 5, chaque étoile de la pluie rapporte 100 points de base. Dès le niveau 7, passe entre les tentacules dans la zone verte. Dès le niveau 9, deux jet-skis peuvent se suivre."]}
 let tr,lang='de',passed=0
 try{if(Object.hasOwn(translations,localStorage.rushLang))lang=localStorage.rushLang}catch{}
@@ -397,17 +398,68 @@ const flags={
  fr:'<path fill="#002b83" d="M0 0h12v24H0z"/><path fill="#fff" d="M12 0h12v24H12z"/><path fill="#ef2939" d="M24 0h12v24H24z"/>',
  es:'<path fill="#be1432" d="M0 0h36v24H0z"/><path fill="#ffca16" d="M0 6h36v12H0z"/><path fill="#ac2235" d="M8 10h5v4l-2.5 2L8 14zM8 8h5v1H8z"/><path stroke="#fff" d="M7 10v5m7-5v5m-5-4v2h3"/>',
  en:'<path fill="#062566" d="M0 0h36v24H0z"/><path stroke="white" stroke-width="5" d="M0 0l36 24M0 24L36 0"/><path stroke="#d7143a" stroke-width="2" d="M0 0l36 24M0 24L36 0"/><path stroke="white" stroke-width="8" d="M18 0v24M0 12h36"/><path stroke="#d7143a" stroke-width="4.5" d="M18 0v24M0 12h36"/>'}
+const tiltUI={
+ de:['Neigung','Aus','An','Gerät ruhig halten','Kein Signal · Touch aktiv','Zum Lenken das Gerät seitlich neigen oder den Regler ziehen. Für höhere Sprünge ↑ halten.'],
+ en:['Tilt','Off','On','Hold still','No signal · Touch active','Tilt sideways or drag the slider to steer. Hold ↑ to jump higher.'],
+ es:['Inclinación','No','Sí','Mantén el móvil quieto','Sin señal · Control táctil','Inclina el móvil o arrastra el control para girar. Mantén ↑ para saltar más alto.'],
+ fr:['Inclinaison','Non','Oui','Garde le téléphone immobile','Sans signal · Mode tactile','Incline le téléphone ou déplace le curseur pour tourner. Maintiens ↑ pour sauter plus haut.']
+}
+let tiltState=1,tiltAxis=0,neutral=null,rotation,lastSample=0,tiltTimer,attempt=0
+const tiltBtn=$('tilt')
+function tiltLabel(){
+ const l=tiltUI[lang]
+ tiltBtn.textContent='↔  '+(tiltState<3?l[0]+' · ':'')+l[tiltState]
+ tiltBtn.setAttribute('aria-pressed',String(tiltState===2))
+}
+function centerTilt(){neutral=null;tiltAxis=0}
+function stopTilt(state){
+ attempt++;clearTimeout(tiltTimer);window.removeEventListener('deviceorientation',sampleTilt)
+ centerTilt();tiltState=state;tiltLabel()
+}
+function sampleTilt(e){
+ if(!Number.isFinite(e.gamma)||!Number.isFinite(e.beta))return
+ const angle=window.screen.orientation?.angle??window.orientation??0
+ const rad=Math.PI/180
+ const roll=Math.asin(clamp(Math.sin(e.gamma*rad)*Math.cos(e.beta*rad)*Math.cos(angle*rad)-Math.sin(e.beta*rad)*Math.sin(angle*rad),-1,1))/rad
+ if(rotation!==angle||performance.now()-lastSample>1000)centerTilt()
+ rotation=angle;lastSample=performance.now()
+ if(tiltState===3){clearTimeout(tiltTimer);tiltState=2;tiltLabel()}
+ neutral??=roll
+ const delta=roll-neutral
+ tiltAxis=Math.sign(delta)*clamp((Math.abs(delta)-2)/15,0,1)
+}
+tiltBtn.onclick=async()=>{
+ if(tiltState===2||tiltState===3)return stopTilt(1)
+ const id=++attempt,D=window.DeviceOrientationEvent
+ tiltState=3;tiltLabel()
+ try{
+ if(!D||!window.isSecureContext)return stopTilt(4)
+ if(typeof D.requestPermission==='function'){
+ const result=await D.requestPermission()
+ if(id!==attempt)return
+ if(result!=='granted')return stopTilt(4)
+ }
+ window.addEventListener('deviceorientation',sampleTilt)
+ tiltTimer=setTimeout(()=>stopTilt(4),3000)
+ }catch{if(id===attempt)stopTilt(4)}
+}
+function steering(){
+ if(thumb)return axis
+ if(keys.Left||keys.Right)return +!!keys.Right-+!!keys.Left
+ return tiltState===2&&performance.now()-lastSample<800?tiltAxis:0
+}
+
 function translate(code){
  $('flag').innerHTML='<svg viewBox="0 0 36 24">'+flags[code]+'</svg>'
  lang=code;tr=translations[code];document.documentElement.lang=code;$('language').value=code
- for(let id of ['longLang','boardLabel','nameLabel','custom','look','back','steer','jumpTip','brake'])$(id).textContent=tr[id]
+ for(let id of ['longLang','boardLabel','nameLabel','custom','look','back','steer','jumpTip'])$(id).textContent=tr[id]
  for(let id of ['music','sound','help','pause','language'])$(id).setAttribute('aria-label',tr[id])
  $('shortLang').textContent=code.toUpperCase();$('play').textContent='▶  '+tr.play.toUpperCase();$('done').textContent=tr.done+' ✓'
  $('name').placeholder=tr.placeholder;$('name').setCustomValidity('')
  palettes[0]=tr.figures.split(',')
-$('pad').setAttribute('aria-label',tr.steer);$('jumpBtn').setAttribute('aria-label',tr.controls.split(',')[3]);$('slowBtn').setAttribute('aria-label',tr.brake)
-$('energy').title=copy6[lang][2];$('oldRank').textContent=copy6[lang][0]+' Beta'
- audioLabels();countLoot()
+$('pad').setAttribute('aria-label',tr.steer);$('jumpBtn').setAttribute('aria-label',tr.controls.split(',')[2])
+$('oldRank').textContent=copy6[lang][0]+' Beta'
+ tiltLabel();audioLabels();countLoot()
 }
 $('language').onchange=()=>{translate($('language').value);try{localStorage.rushLang=lang}catch{}}
 
@@ -794,7 +846,7 @@ if(typeof window.addEventListener==='function'){
  window.addEventListener('pointerdown',unlockSound,{capture:true})
  window.addEventListener('keydown',unlockSound,{capture:true})
  document.addEventListener('visibilitychange',()=>{
- if(document.hidden){if(mode==='run')screen('pause');audio?.suspend?.().catch(()=>{})}
+ if(document.hidden){if(mode==='run')showScreen('pause');audio?.suspend?.().catch(()=>{})}
  else if(unlockedAudio&&mode!=='pause')openAudio()
  })
 }
@@ -909,7 +961,7 @@ const itemsText={
 let buffs={},lastPower='',notice=0
 function guide(){
  let a=itemsText[lang]
- return '<br><br>'+copy6[lang][3]+' '+copy6[lang][7]+'<br><br>'+copy6[lang][4]+'<br><br>'+sharkText[lang][2]+' '+seaText[lang][9]+' '+stormText[lang][1]+'<br><br><strong>'+a[10]+'</strong><br><span class="guide">'+drops.map((k,i)=>'<i>'+powerIcon(k).replaceAll('badge-','guide-')+'</i><span>'+a[i]+' · '+a[i+5]+'</span>').join('')+'</span>'
+ return '<br><br>'+tiltUI[lang][5]+' '+copy6[lang][7]+'<br><br>'+copy6[lang][4]+'<br><br>'+sharkText[lang][2]+' '+seaText[lang][9]+' '+stormText[lang][1]+'<br><br><strong>'+a[10]+'</strong><br><span class="guide">'+drops.map((k,i)=>'<i>'+powerIcon(k).replaceAll('badge-','guide-')+'</i><span>'+a[i]+' · '+a[i+5]+'</span>').join('')+'</span>'
 }
 const powerSymbols={
  plus:'<path fill="#0ba26a" d="M0 68L-62 7V-36L-40 -58H-18L0 -39L18 -58H40L62 -36V7Z"/><path d="M-12 -38H12V-12H38V12H12V38H-12V12H-38V-12H-12Z"/>',
@@ -954,7 +1006,11 @@ function pickup(k){
  else{let duration=k==='shield'?4:8;buffs[k]=clock+duration;text+=' · '+duration+' s'}
  lastItem=k; ribbon('pop',text,k);popTime=1.65;notice=.3;beep(820)
 }
-function screen(m){
+function showScreen(m){
+if(m==='run')centerTilt()
+if(m==='pause')$('modal').insertBefore(tiltBtn,$('again'))
+if(m==='home')$('home').append(tiltBtn)
+tiltBtn.hidden=m!=='home'&&m!=='pause'
 releasePad();if(mode==='edit'&&m!=='edit'){try{localStorage.rushGear=JSON.stringify(gear);localStorage.rushLook=JSON.stringify(rider)}catch{}}if(m!=='edit')preview=-1;$('pop').hidden=m!=='run';if(m==='home')countLoot();mode=m;syncMusic();if(m==='run'&&!muted)openAudio();ocean();if(m==='end'&&musicOn&&audio){let finalBus=audio.createGain();finalBus.connect(audio.destination);bus=finalBus;[76,72,67,60].forEach((n,j)=>tone(n,audio.currentTime+.115*j,j===3?.9:.34,.078,'triangle'));bus=null;setTimeout(()=>finalBus.disconnect(),1600)}keys={};$('stage').hidden=m!=='run';let menu=m==='home'||m==='edit',play=m==='run';$('powers').hidden=!play
 $('locale').hidden=m!=='home';for(let [id,v] of Object.entries({panel:menu,home:m==='home',edit:m==='edit',record:m==="home",help:m==='home',pause:play,hud:!menu,tips:m==='home',touch:play,modal:!menu&&!play,msg:play}))$(id).hidden=!v
 let board=m==='board';$('seasons').hidden=!board;archived=false
@@ -977,10 +1033,10 @@ try{let stored=JSON.parse(localStorage.rushGear||'{}');catalog.forEach(([k],i)=>
 countLoot()
 function start(){
 player=$('name').value.trim().replace(/\s+/g,' ').slice(0,16)
-if(!player){screen('home');$('name').focus();$('name').setCustomValidity(tr.validation);$('name').reportValidity();return}
+if(!player){showScreen('home');$('name').focus();$('name').setCustomValidity(tr.validation);$('name').reportValidity();return}
 $('name').value=player;$('name').blur();$('player').textContent=player
 try{localStorage.rushPlayer=player}catch{}
-accentUntil=-1;risk=dodges=riskPoints=readyJump=turnLane=0;lastPattern=-1;charge=1;braking=locked=false;squall=null;stormDue=60+Math.random()*4;drift=0;bursts=[];trail=[];nextAttack=10;dropIndex=0;readyAt=0;introduced=0;lastEvent=null;rainEnd=0;debrisIndex=0;landed=-1;popTime=0;$('pop').innerHTML='';buffs={};notice=0;passed=0;step=0;segment=stageTime=0;$('stage').textContent='';dist=px=vx=jump=vy=points=chain=inv=clock=flash=0;level=1;next=0;lives=3;objects=[];waves=[];$('msg').textContent='';screen('run');update(0);beep(540)}
+accentUntil=-1;risk=dodges=riskPoints=readyJump=turnLane=0;lastPattern=-1;squall=null;stormDue=60+Math.random()*4;drift=0;bursts=[];trail=[];nextAttack=10;dropIndex=0;readyAt=0;introduced=0;lastEvent=null;rainEnd=0;debrisIndex=0;landed=-1;popTime=0;$('pop').innerHTML='';buffs={};notice=0;passed=0;step=0;segment=stageTime=0;$('stage').textContent='';dist=px=vx=jump=vy=points=chain=inv=clock=flash=0;level=1;next=0;lives=3;objects=[];waves=[];$('msg').textContent='';showScreen('run');update(0);beep(540)}
 
 let dropIndex=0,readyAt=0,introduced=0,lastEvent=null,rainEnd=0,debrisIndex=0
 const stormText={
@@ -1023,6 +1079,7 @@ function stormSky(colors){
 }
 function windSign(){
  let q=squall;if(!q||q.phase<0||q.phase>=2.62)return
+ stormArt(q)
  c.save()
  if(!calm){
  c.lineWidth=1.7;c.strokeStyle='#e2ffff';c.globalAlpha=.16+.08*Math.abs(drift)
@@ -1118,14 +1175,8 @@ let rank=1+Math.floor((clock+1e-8)/20)
 if(level!==rank){level=rank;stageTime=1.95;ribbon('stage',tr.level+' '+rank+' · '+(rank===16?'ENDLESS RUSH':rank===11?'HARDCORE':rank===3?tr.double:rank===5?tr.triple:rank===6?tr.more:tr.speed));beep(1050)}
 stageTime-=dt;popTime-=dt;fadeRibbon('stage',stageTime);fadeRibbon('pop',popTime)
 $('progress').style.width=((clock%20)*5)+'%'
-braking=!!keys.Down&&!locked&&charge>0
-charge=clamp(charge+dt*(braking?-.4:keys.Down?0:.24),0,1)
-if(charge<.00001){locked=true;charge=0}
-if(!keys.Down&&charge>=.24)locked=false
-$('fuel').style.width=100*charge+'%';$('fuel').style.background=locked?'#ff6460':braking?'#ffda45':'#56f6df'
-$('slowBtn').style.setProperty('--energy',charge*360+'deg')
-let speed=paceAt(level)*(braking?.68:1),before=dist;dist+=speed*dt;points+=speed*dt;spawn()
-updateStorm();vx+=(clamp(+!!keys.Right-+!!keys.Left+axis,-1,1)*10-vx)*Math.min(1,dt*11);px=clamp(px+(vx+drift)*dt,-6,6)
+let speed=paceAt(level),before=dist;dist+=speed*dt;points+=speed*dt;spawn()
+updateStorm();vx+=(steering()*10-vx)*Math.min(1,dt*11);px=clamp(px+(vx+drift)*dt,-6,6)
 if(jump>0){
  if(!keys.Up&&!keys.Space)boost=false
  let lift=boost?Math.min(dt,.32-hold):0
@@ -1180,7 +1231,7 @@ if(!calm&&dt>0){
 }
 powerHUD();$('timer').textContent=timer(seconds());$('life').textContent='♥'.repeat(lives);$('score').textContent=total()+ ' '+(lang==='de'?'P':lang==='es'?'pts':'pts');$('combo').textContent='×'+Math.min(5,1+Math.floor(chain/3));$('level').textContent=tr.lv+' '+level
 if(lives<=0){fresh=catalog.map((_,i)=>i).filter(i=>!allowed(i)&&catalog[i][1]<=total());best=Math.max(best,total());$('best').textContent=best;lastRound={name:player,score:total(),level,seconds:seconds(),meters:Math.floor(dist),date:Date.now()};rounds.push(lastRound);rounds.sort(order);rounds=rounds.slice(0,100)
-try{localStorage.rushBest6=best;localStorage.rushRounds6=JSON.stringify(rounds)}catch{saved=false}screen('end')}}
+try{localStorage.rushBest6=best;localStorage.rushRounds6=JSON.stringify(rounds)}catch{saved=false}showScreen('end')}}
 
 let bursts=[]
 function collectFx(o){
@@ -1411,6 +1462,14 @@ function tentacle(x,h,phase,dir,front,nearFace=false){
 function drawKraken(o,p,s){
  let time=calm?0:clock,dir=o.x>0?-1:1,gap=zoneWidth.kraken
  let rise=clamp(p*4.4,0,1);rise=rise*rise*(3-2*rise)
+ for(let d of [-1,1]){
+ let a=d*(gap+2.56)
+ oval('#3f126ca6',a,0,2.52,.68)
+ ripples(a,0,2.29,p,'#ffb4ff')
+ for(let i=0;i<16;i++){
+ let u=i*2.4+time*2.1,f=.65+(i%6)*.32
+ oval(i%2?'#f8f2ff':'#55fff0',a+cos(u)*f,sin(u)*f*.28,.076,.033)
+ }}
  let slam=calm?0:Math.exp(-((p-.81)**2)/.0038)
  for(let side of [-1,1]){
  for(let j=3;j>=1;j--){
@@ -1422,6 +1481,11 @@ function drawKraken(o,p,s){
  c.save();c.translate(dir*(gap+2.35),-.05);c.scale(dir,1)
  let y=-2.17*rise+.1*sin(time*3)+.26*slam
  c.save();c.translate(0,y);c.scale(.98,.19+.81*rise)
+ for(let j=0;j<9;j++){
+ let a=j*pi/8
+ c.save();c.translate(1.38*cos(a),-1.47*sin(a));c.rotate(pi/2-a)
+ ink('M-.34 0L0 -.67L.34 0Z',grad(-.67,0,'#a8fff9','#bb46d1'),'#381556',.05)
+ c.restore()}
  oval('#291947',0,-.04,1.58,1.82)
  oval(grad(-1.83,1.64,'#ff86b1','#bf42c6','#60218e','#221656'),0,-.1,1.51,1.76)
  for(let i=-2;i<=2;i++){let a=i*.41;oval('#fbb1dc81',a,-1.34+.16*i*i,.12,.081)}
@@ -1429,6 +1493,9 @@ function drawKraken(o,p,s){
  poly('#7a208e',[0,-1.13],[.13,-.86],[0,-.7],[-.13,-.86])
  for(let side of [-1,1]){
  c.save();c.scale(side,1);c.translate(.66,.03);c.rotate(-.27)
+ for(let i=0;i<5;i++){
+ let u=i*.52+time*2
+ oval('#91fff9',.42+.16*cos(u),-.67-i*.103,.056+.013*sin(u))}
  oval('#ffb6234d',0,0,.72,.56);oval('#291438',0,0,.62,.47)
  oval('#ffa622',0,.01,.51,.35);oval('#fff17e',0,.01,.42,.29)
  oval('#301339',-.095,0,.093,.3);oval('white',.12,-.12,.071)
@@ -1439,6 +1506,7 @@ function drawKraken(o,p,s){
  c.restore();surfBurst(0,0,p,1.36);c.restore()
  for(let side of [-1,1]){
  let X=side*(gap+.68)
+ ripples(X,0,1.37,p,"#fdc1ff")
  let H=(.65+rise*2.5+.25*sin(time*3.4+side))*(1-.46*slam)
  tentacle(X,H,time*2.8+side,side,true,side===dir)
  surfBurst(X,0,p,.81+.32*slam)}
@@ -1452,6 +1520,9 @@ function encounter(o,x,y,s,z){
 
 
  c.scale(o.dir,1);c.translate(-9*(1-p),-.09)
+ ink('M0 0Q-2 -.92 -5 -.53Q-3.1 -.43 -4.7 -.14L-2.7 -.17L-4 .27Q-1.3 .32 0 0',grad(-.6,.3,'#ffffff99','#41e2ff99','#fff'))
+ c.save();c.translate(-1,0);c.scale(-1.2,.83);sprayFan(p,.72);c.restore()
+ c.rotate(.058*sin(p*14))
  for(let i=0;i<14;i++){let f=(i*.618+clock*2)%1;oval('#e4ffffce',-1.05-f*1.35,-.04-sin(f*pi)*.43,.2*(1-f)+.026)}
  poly('#092743',[-1.25,-.53],[.2,-.55],[1.45,-.85],[.84,-.13],[-.95,0])
  poly('#ff4138',[-1.34,-.53],[-.68,-.76],[.29,-.74],[.62,-1.08],[1.47,-.83],[.57,-.56],[-1.12,-.33])
@@ -1459,7 +1530,14 @@ function encounter(o,x,y,s,z){
  poly('#202848',[.15,-.84],[.04,-1.27],[.56,-1.03],[.58,-.8])
  poly('#ffab0c',[-.71,-.74],[-.51,-1.32],[-.17,-1.26],[0,-.75])
  oval('#1d2c50',-.34,-1.52,.34,.34);oval('#63edff',-.17,-1.54,.22,.115)
- c.fillStyle='#f39846';c.fillRect(-.34,-1.26,.55,.13)
+ ink('M-.6 -1.23L-.38 -.91L.27 -1.03',null,'#132046',.23)
+ ink('M-.6 -1.25L-.38 -.96L.27 -1.08',null,'#ffc177',.123)
+ ink('M-.68 -1.57Q-.47 -2.08 .08 -1.65L-.18 -1.63L-.43 -1.43Z','#ff563b')
+ ink('M-.39 -1.6L.04 -1.63L-.05 -1.47L-.36 -1.46Z','#abfbff')
+ ink('M-.98 -.34L.34 -.42L1.33 -.76L.71 -.26L-.8 -.1Z',grad(-.65,0,'#f8501b','#a61539'))
+ for(let i=0;i<4;i++)poly('#fff8d4',[-.7+i*.23,-.33],[-.56+i*.23,-.33],[-.68+i*.23,-.17],[-.82+i*.23,-.17])
+ oval('#fff9a3',1.22,-.78,.17,.061)
+ glint(1.26,-.77,.25)
  }else{
  drawKraken(o,p,s)
 
@@ -1481,42 +1559,92 @@ function encounter(o,x,y,s,z){
  }
  c.restore()
 }
-function shark(o,x,y,s,z){
- let p=clamp(1-z/o.range,0,1),rise=clamp((p-.64)/.36,0,1)
-
- c.save();c.translate(x,y);c.scale(s,s)
-
-
-
-
-
-
- oval('#033757ae',0,-.08,1.19,.3)
- let w=(1-rise)*.45*sin(p*9)
- c.save();c.translate(w,-.07)
- poly('#113652',[-.52,0],[-.34,-.67],[.29,-1.47],[.31,-.67],[.62,0])
- poly('#608ba0',[-.5,0],[-.34,-.67],[.29,-1.47],[.04,-.52],[.08,0])
- c.restore()
- if(rise>0){
- c.save();c.scale(1,rise)
- for(let d of [-1,1])poly('#2a5376',[d*.68,-.65],[d*1.58,-.38],[d*1.11,-.04],[d*.63,0])
- oval(grad(-1.85,0,'#548bae','#204866'),0,-.59,.98,1.2)
- oval('#f2f7fc',0,-.4,.87,.86)
- oval('#53233c',0,-.44,.67,.55)
- for(let d of [-1,1]){
- oval('#fff',d*.55,-1.15,.146,.17);oval('#10293e',d*.51,-1.13,.089);oval('#fff',d*.48,-1.16,.025)
- poly('#0c2943',[d*.31,-1.21],[d*.73,-1.41],[d*.65,-1.29],[d*.32,-1.15])}
- for(let i=-2;i<=2;i++){let a=i*.225,b=-.95+a*a*.8
- poly('white',[a-.117,b+.018],[a+.117,b+.018],[a,b+.22])
- poly('white',[a-.1,-.04],[a+.1,-.04],[a,-.24])}
- c.restore()
- }
- for(let i=0;i<20;i++){
- let a=(clock*1.7+i*.618)%1,d=i%2?1:-1
- oval(i%3?'#efffff':'#86f9ff',d*(.43+.75*a),.02-(.16+rise*.74)*sin(a*pi)*(.3+i%5*.2),.04+.06*(1-a))}
- oval('#d1ffff',0,.11,1.11,.09)
+function ink(path,fill,line,width=.04){
+ const a=new Path2D(path)
+ if(fill){c.fillStyle=fill;c.fill(a)}
+ if(line){c.lineWidth=width;c.strokeStyle=line;c.stroke(a)}
+}
+function ripples(x,y,r,p,color){
+ c.save();c.translate(x,y);c.scale(r,r*.32)
+ for(let j=0;j<3;j++){
+ let a=(p*1.6+j/3)%1
+ c.globalAlpha=.78*(1-a)
+ for(let i=0;i<5;i++){
+ let t=i*pi*.4+p*2+j
+ c.strokeStyle=color;c.lineWidth=.043*(1-a)+.012;c.beginPath();c.arc(0,0,.7+a*.88,t,t+.96);c.stroke()
+ }}
  c.restore()
 }
+function sprayFan(p,force){
+ c.save();c.scale(force,force)
+ for(let d of [-1,1]){
+ c.save();c.scale(d,1)
+ ink('M.4 .07Q1 -.2 1.65 -1.02L1.48 -.51Q1.92 -.82 2.26 -.8Q1.7 -.56 1.36 -.12L1.92 -.23Q1.36 .25 .4 .07',grad(-1,.16,'#ffffff','#77fcff','#128ade88'))
+ for(let i=0;i<22;i++){
+ let a=(p*2.7+.618*i)%1
+ c.save();c.translate(.58+a*(1+i%6*.22),.04-sin(a*pi)*(.26+.21*(i%7)));c.rotate(d*.15+a*2)
+ oval(i%3?'#edffff':'#55ddff',0,0,.021+.028*(1-a),.045+.08*(1-a));c.restore()
+ }
+ c.restore()}
+ c.restore()
+}
+function shark(o,x,y,s,z){
+ let p=clamp(1-z/o.range,0,1),rise=clamp((p-.43)/.48,0,1)
+ rise=rise*rise*(3-2*rise)
+ c.save();c.translate(x,y);c.scale(s,s)
+ ripples(0,0,1.58,p,'#e1ffff')
+ c.translate((1-rise)*.64*sin(p*10),0)
+ oval('#041c3ba1',0,-.08,1.21,.34)
+ c.save();c.translate(0,-rise*1.34)
+ ink('M-.65 0Q-.32 -1.3 .55 -1.65Q.17 -.76 .65 0Z',grad(-1.6,0,'#83ebff','#24618e','#082642'),'#09243e',.065)
+ ink('M-.57 -.08Q-.26 -1.26 .48 -1.58Q-.02 -1.11 -.22 -.06Z','#d4ffff91')
+ c.restore()
+ if(rise>0){
+ c.save();c.scale(1,rise);c.rotate(.06*sin(p*13))
+ for(let d of [-1,1]){
+ c.save();c.scale(d,1)
+ ink('M.69 -.89Q1.41 -.65 1.99 -.02Q1.25 -.25 .59 .19Z',grad(-.9,.2,'#548cad','#133659'),'#0b2443',.065)
+ ink('M.9 -.3L1.87 -.08L.82 -.06Z','#a7dce5')
+ c.restore()}
+ ink('M-1.11 .05Q-1.32 -2.26 0 -2.43Q1.32 -2.26 1.11 .05Q0 .64 -1.11 .05Z',grad(-2.44,0,'#b6faff','#498ebc','#254f77','#092045'),'#092944',.074)
+ ink('M-1.05 -.47Q-.97 -1.62 0 -1.76Q.97 -1.62 1.05 -.47Q.86 .6 0 .45Q-.86 .6 -1.05 -.47',grad(-1.8,.4,'#fff','#d9f4f4','#76b4c6'))
+ ink('M-.84 -.58Q-.63 -1.58 0 -1.53Q.63 -1.58 .84 -.58Q.78 .18 0 .19Q-.78 .18 -.84 -.58',grad(-1.5,.1,'#591e44','#200e2a','#ac3255'),'#c05d72',.065)
+ oval('#ec6473',0,-.15,.54,.15)
+ for(let i=-4;i<=4;i++){
+ let a=i*.173,b=-1.49+1.24*a*a
+ poly('#fffeed',[a-.115,b-.115*a*2],[a+.115,b+.115*a*2],[a*.85,b+.34-.15*Math.abs(a)])
+ poly('#c4ecff',[a-.086,.12-.67*a*a],[a+.086,.12-.67*a*a],[a*.85,-.16-.62*a*a])}
+ for(let d of [-1,1]){
+ c.save();c.scale(d,1)
+ oval('#0c2942',.78,-1.59,.195,.205);oval('#ffca49',.76,-1.61,.14);oval('#071a32',.72,-1.595,.092);oval('white',.75,-1.66,.038)
+ ink('M.46 -1.57Q.67 -1.96 .96 -1.93L1 -1.81Q.84 -1.86 .46 -1.57','#112943')
+ oval('#265370',.23,-1.87,.063,.029)
+ ink('M.04 -2.34Q.35 -2.36 .59 -2.04Q.36 -2.21 .04 -2.22','#ebffff85')
+ c.restore()}
+ c.restore()}
+ sprayFan(p,.48+.58*rise)
+ c.restore()
+}
+function stormArt(q){
+ c.save();c.scale(W,H);if(q.dir<0){c.translate(1,0);c.scale(-1,1)}
+ c.globalAlpha=q.intensity
+ const g=c.createLinearGradient(0,0,.32,0);g.addColorStop(0,'#32187596');g.addColorStop(1,'#23498700')
+ c.fillStyle=g;c.fillRect(0,0,.32,1)
+ if(!calm){
+ const bolt='M.16 0L.205 .092L.174 .089L.22 .17L.207 .155L.26 .27L.171 .132L.189 .136L.145 .074L.178 .079Z'
+ c.globalAlpha=.84*Math.exp(-((q.phase-.76)**2)/.016)
+ ink(bolt,'#eefaff','#98d5ff44',.012);ink(bolt,'white')
+ ink('M.191 .124L.123 .15L.13 .166L.083 .219L.119 .164L.114 .145Z','#deefff')
+ for(let j=0;j<7;j++){
+ let a=(clock*(.48+j*.022)+.381*j)%1
+ c.save();c.translate(a*1.7-.5,.2+j*.106);c.scale(.66+q.push*.48,.6)
+ c.globalAlpha=(.16+.42*q.push)*sin(pi*a)
+ ink('M0 0C.12 -.04 .25 .04 .31 0C.37 -.045 .295 -.079 .3 -.042Q.3 -.025 .32 -.035',null,'#c7ffff',.004)
+ ink('M.07 .014Q.24 .032 .27 .012',null,'#78eaff',.003);c.restore()
+ }}
+ c.restore()
+}
+
 function spray(x,base,s){
  if(calm||!trail.length)return
  c.save()
@@ -1560,7 +1688,7 @@ for(let j=0;j<20;j++){
  let q=sin(j*3.22+i*12.7+t*1.75),X=W*(.76+sin(7.23*j+i*32.1)*(.05+.22*p)),r=U*(.002+.012*p)*(1.3+q)
  oval('#fffde477',X,Y+r*q,r*2,r*.18)
  if(q>.68)glint(X,Y+r*q,r*.7)}}
-let detail=mode==='edit',s=portrait?Math.min(W*.208,H*(detail?.089:.086)):Math.min(W*.129,H*(detail?.18:.176)),x=W*(portrait?.5:.722),y=H*(portrait?.904:detail?.789:.748)+sin(t*2)*s*.035
+let detail=mode==='edit',s=portrait?Math.min(W*.208,H*(detail?.089:H<680?.058:.086)):Math.min(W*.129,H*(detail?.18:.176)),x=W*(portrait?.5:.722),y=H*(portrait?.904:detail?.789:.748)+sin(t*2)*s*.035
 oval('#00569977',x,y+s*.29,2.1*s,.32*s);surfer(x,y,s,(detail?.12:.35)+.055*sin(t),-.055+.022*sin(t*2));return}
 let scale=Math.min(H*.067,W*.063),base=H*(portrait?.727:.78),cam=height(dist)
 function proj(x,z,y=0){let f=13/(13+z);return [W/2+(x-px*.65)*scale*f,h+(base-h)*f-(height(dist+z)+y-cam)*scale*f,scale*f]}
@@ -1596,7 +1724,16 @@ for(let j=0;j<38&&(night||dusk);j++){
  oval(dusk?'#ffeb89':'#d8fbff',W*.76+U*.04*sin(j*21+clock),h+H*.55*p,U*(.02+.055*p+.016*sin(j+clock)),1+p*2)}
 c.restore();showers(rain)
 if(dist<rainEnd&&!calm){
- c.save();c.globalAlpha=.73
+ c.save(); let halo=c.createRadialGradient(W*.5,0,0,W*.5,0,H*.69)
+ halo.addColorStop(0,'#fff887bb');halo.addColorStop(1,'#ff852100')
+ c.fillStyle=halo;c.fillRect(0,0,W,H)
+ for(let j=0;j<10;j++){
+ let a=(clock*.54+j*.618)%1
+ c.save();c.translate(W*((j*.371+a*.13)%1),H*.8*a);c.rotate(.24);c.globalAlpha=.85*sin(pi*a)
+ let r=U*(.007+.005*(j%3))
+ poly(grad(-r*13,0,'#ffb01800','#ffd835','#fff'),[0,-r*13],[-r*.49,0],[r*.49,0])
+ glint(0,0,r*1.36);c.restore()}
+ c.globalAlpha=.73
  for(let j=0;j<28;j++){
  let a=(clock*.61+j*.618)%1,X=W*((j*.371+a*.12)%1),Y=H*(.07+.8*a)
  c.strokeStyle='#ffec81';c.lineWidth=1.5;c.beginPath();c.moveTo(X,Y);c.lineTo(X-W*.012,Y-H*.043);c.stroke()
@@ -1636,19 +1773,19 @@ c.save();c.font='900 '+size+'px Riptide,Rubik,system-ui,sans-serif';c.textAlign=
 let w=c.measureText(label).width+size
 x=clamp(x,w/2,W-w/2);c.fillStyle='#072e52';c.beginPath();c.roundRect(x-w/2,y-size*1.16,w,size*1.55,size*.45);c.fill()
 c.fillStyle=need<1?'#8ffff3':need<1.8?'#ffdf38':'#ff967d';c.fillText(label,x,y);c.restore()}
-$('record').onclick=$('ranks').onclick=()=>screen('board')
-$('play').onclick=start;$('custom').onclick=()=>showCloset(false);$('done').onclick=()=>screen('home')
-$('help').onclick=()=>screen('help');$('pause').onclick=()=>screen('pause');$('again').onclick=()=>mode==='pause'?screen('run'):start();$('back').onclick=()=>screen('home')
+$('record').onclick=$('ranks').onclick=()=>showScreen('board')
+$('play').onclick=start;$('custom').onclick=()=>showCloset(false);$('done').onclick=()=>showScreen('home')
+$('help').onclick=()=>showScreen('help');$('pause').onclick=()=>showScreen('pause');$('again').onclick=()=>mode==='pause'?showScreen('run'):start();$('back').onclick=()=>showScreen('home')
 
 $('name').oninput=()=>$('name').setCustomValidity('')
 onkeydown=e=>{
 if(e.target===$('language')&&mode==='home')return;if(e.target===$('name')){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();start()}return}
-if(mode==='run'&&(e.key.startsWith('Arrow')||e.code==='Space')){e.preventDefault();let k=e.code==='Space'?'Space':e.key.slice(5);keys[k]=true;if((k==='Up'||k==='Space')&&!e.repeat)leap()}
+if(mode==='run'&&(['ArrowLeft','ArrowRight','ArrowUp'].includes(e.key)||e.code==='Space')){e.preventDefault();let k=e.code==='Space'?'Space':e.key.slice(5);keys[k]=true;if((k==='Up'||k==='Space')&&!e.repeat)leap()}
 if(e.repeat)return
-if(e.key==='Escape'||e.code==='KeyP')screen(mode==='run'?'pause':mode==='pause'?'run':'home')
+if(e.key==='Escape'||e.code==='KeyP')showScreen(mode==='run'?'pause':mode==='pause'?'run':'home')
 if(e.key==='Enter'&&mode==='home'&&e.target===document.body)start()}
 onkeyup=e=>keys[e.code==='Space'?'Space':e.key.slice(5)]=false
-window.onblur=()=>{if(mode==='run')screen('pause')}
+window.onblur=()=>{if(mode==='run')showScreen('pause')}
 
 function releasePad(){
  axis=0;thumb=null;$('knob').style.transform='none'
@@ -1716,6 +1853,11 @@ main:has(#home:not([hidden])) #tips{bottom:max(4%,32px)}
 const labels={de:['Updateverlauf','Schließen'],en:['Update history','Close'],es:['Actualizaciones','Cerrar'],fr:['Mises à jour','Fermer']}
 // Add each release at the top. The first entry sets the menu version.
 const releases=[
+{version:'1.2',
+ de:'Lenke auf dem Handy wahlweise durch Neigen. Hai, Kraken, Jetskis, Sturm und Sternenregen haben neue Effekte. Die Bremse entfällt.',
+ en:'Try tilt steering on mobile. New visuals for sharks, krakens, jet skis, storms and star showers. The brake has been removed.',
+ es:'Gira inclinando el móvil. Nuevos efectos para tiburones, krakens, motos de agua, tormentas y lluvias de estrellas. Se elimina el freno.',
+ fr:'Pilote en inclinant ton téléphone. Nouveaux effets pour les requins, krakens, jet-skis, tempêtes et pluies d’étoiles. Le frein disparaît.'},
 {version:'1.1',
  de:'Die Crew hat neue Gesichter und bewegt sich geschmeidiger. Ab Welle 5 kreuzen Bojen und Treibgut deinen Weg. Gelbe Markierungen zeigen, wo sie ankommen. Im Sturm wechseln drei Doppelböen die Richtung. Gelbe Pfeile warnen dich vor, türkise zeigen den Schub.',
  en:'Meet the redesigned crew. From wave 5, debris drifts across your path. Storms bring three alternating double gusts. Yellow arrows warn you, turquoise arrows show the push.',
