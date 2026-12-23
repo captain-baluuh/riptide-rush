@@ -1,5 +1,5 @@
 const scope=self.registration.scope
-const version='rush-v2-rc4-'+encodeURIComponent(scope)
+const version='rush-v2-rc4-lyrawake-'+encodeURIComponent(scope)
 const files=['index.html','app.webmanifest','icon180.png','icon192.png','icon512.png']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
@@ -8,6 +8,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 })()))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  await caches.delete('rush-v1-2-'+encodeURIComponent(scope))
+ await caches.delete('rush-v2-rc4-'+encodeURIComponent(scope))
  await self.clients.claim()
 })()))
 self.addEventListener('fetch',event=>{
